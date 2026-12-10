@@ -1,14 +1,9 @@
 (function () {
-  // 1. Light / Dark theme toggle
+  // 1. Sync initial aria-pressed state for theme toggle (handled inline via window.toggleQcvTheme)
   const themeBtn = document.getElementById('theme-toggle');
   if (themeBtn) {
-    themeBtn.addEventListener('click', function () {
-      const root = document.documentElement;
-      const cur = root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-      const next = cur === 'dark' ? 'light' : 'dark';
-      root.setAttribute('data-theme', next);
-      try { localStorage.setItem('qcv-theme', next); } catch (e) {}
-    });
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    themeBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
   }
 
   // 1b. Video chapter jump buttons

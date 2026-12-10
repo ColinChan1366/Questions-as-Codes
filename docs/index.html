@@ -25,15 +25,31 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
 
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="stylesheet" href="styles.css?v=4" />
   <script>
     (function () {
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        document.documentElement.style.colorScheme = theme;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b1120' : '#ffffff');
+        var btn = document.getElementById('theme-toggle');
+        if (btn) btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      }
+      var initial = 'light';
       try {
         var saved = localStorage.getItem('qcv-theme');
-        if (saved === 'dark' || saved === 'light') {
-          document.documentElement.setAttribute('data-theme', saved);
-        }
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        initial = (saved === 'dark' || saved === 'light') ? saved : (prefersDark ? 'dark' : 'light');
       } catch (e) {}
+      applyTheme(initial);
+      window.toggleQcvTheme = function () {
+        var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        var next = cur === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+        try { localStorage.setItem('qcv-theme', next); } catch (e) {}
+      };
     })();
   </script>
 </head>
@@ -54,9 +70,11 @@
         <a href="#results">Results</a>
         <a href="#citation">BibTeX</a>
       </nav>
-      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle color theme" title="Switch light / dark mode">
+      <button id="theme-toggle" class="theme-btn" type="button" onclick="window.toggleQcvTheme()" aria-label="Toggle color theme" title="Switch light / dark mode">
         <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.2M12 19.8V22M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2 12h2.2M19.8 12H22M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56"/></svg>
+        <span class="theme-lbl-dark">Dark</span>
+        <span class="theme-lbl-light">Light</span>
       </button>
     </div>
   </header>
@@ -631,6 +649,6 @@
     <img id="lightbox-img" src="" alt="" />
   </div>
 
-  <script src="script.js?v=3"></script>
+  <script src="script.js?v=4"></script>
 </body>
 </html>
