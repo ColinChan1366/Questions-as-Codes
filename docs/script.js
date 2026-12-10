@@ -11,6 +11,18 @@
     });
   }
 
+  // 1b. Video chapter jump buttons
+  const qcvVideo = document.getElementById('qcv-video');
+  if (qcvVideo) {
+    document.querySelectorAll('.chapter-btn[data-seek]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const sec = parseFloat(btn.getAttribute('data-seek')) || 0;
+        qcvVideo.currentTime = sec;
+        qcvVideo.play().catch(function () {});
+      });
+    });
+  }
+
   // 2. Experiment tabs
   const tabBtns = document.querySelectorAll('.tab-btn');
   const tabPanels = document.querySelectorAll('.tab-panel');
