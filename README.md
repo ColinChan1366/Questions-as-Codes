@@ -5,9 +5,11 @@
 [![OpenReview](https://img.shields.io/badge/OpenReview-Paper-8c1b13?style=flat-square)](https://openreview.net/forum?id=9WyoiiXwzI)
 [![Code](https://img.shields.io/badge/Code-Coming%20Soon-4a5568?style=flat-square)](#)
 
-**Jianfeng Chen**, Meimei Zhang, Shangqing Shi, Haoliang Zhang, Xiaoxuan Sun, Xander Zhang
+**Jianfeng Chen**<sup>1</sup>, Meimei Zhang<sup>2</sup>, Shangqing Shi<sup>3</sup>, Haoliang Zhang<sup>4</sup>, Xiaoxuan Sun<sup>5</sup>, Xander Zhang<sup>6,7</sup>
 
-Official repository and [Project Page](https://colinchan1366.github.io/Questions-as-Codes/) for the **AAAI 2027** paper *"Questions as Codes: Correcting Multimodal Reasoning at Test Time"*.
+<sup>1</sup>Columbia University · <sup>2</sup>Amazon · <sup>3</sup>Southeast University · <sup>4</sup>University of Oklahoma · <sup>5</sup>University of Southern California · <sup>6</sup>National University of Singapore · <sup>7</sup>Carnegie Mellon University
+
+Official repository and [Project Page](https://colinchan1366.github.io/Questions-as-Codes/) for the **AAAI 2027 (Main Technical Track)** paper *"Questions as Codes: Correcting Multimodal Reasoning at Test Time"*.
 
 > **Code Coming Soon.** The full implementation and evaluation scripts will be released here soon.
 

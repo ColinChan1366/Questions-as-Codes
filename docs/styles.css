@@ -377,15 +377,15 @@ section {
   color: transparent;
 }
 
-/* Articraft-Inspired Author Block */
+/* Articraft-Inspired Formal Author & Affiliation Block */
 .hero-authors {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 10px 22px;
+  gap: 10px 26px;
   max-width: 980px;
-  margin: 0 auto 10px;
-  font-size: clamp(15.5px, 1.7vw, 19px);
+  margin: 24px auto 0;
+  font-size: clamp(16px, 1.85vw, 20.5px);
   font-weight: 500;
   line-height: 1.45;
   color: var(--text-strong);
@@ -397,11 +397,52 @@ section {
 .hero-author.lead {
   font-weight: 600;
 }
+.hero-author a {
+  color: inherit;
+  text-decoration: none;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+  transition: color 0.16s ease;
+}
+.hero-author a:hover,
+.hero-author a:focus-visible {
+  color: var(--accent-bright);
+  text-decoration: underline;
+}
+
+.hero-author sup,
+.hero-affil sup {
+  font-family: var(--font-mono);
+  font-size: 0.66em;
+  font-weight: 600;
+  line-height: 0;
+  vertical-align: super;
+  color: var(--accent-bright);
+}
+.hero-author sup { margin-left: 2.5px; }
+.hero-affil sup { margin-right: 3px; }
+
+.hero-affiliations {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 24px;
+  max-width: 920px;
+  margin: 16px auto 0;
+  font-size: clamp(14px, 1.4vw, 16px);
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.hero-affil {
+  white-space: nowrap;
+}
 
 .hero-venue-sub {
-  font-size: 14.5px;
+  font-size: 13.5px;
   color: var(--muted);
-  margin: 0 auto 28px;
+  margin: 12px auto 28px;
 }
 
 /* Frosted Glass Action Buttons */
