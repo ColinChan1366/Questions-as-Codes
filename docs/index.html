@@ -25,7 +25,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
 
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=3" />
   <script>
     (function () {
       try {
@@ -215,17 +215,17 @@
 
           <div class="sim-controls">
             <div class="ctrl-group">
-              <label for="slider-bias">Initial Target Error Bias toward $d=2$ <span class="val" id="val-bias">68%</span></label>
+              <label for="slider-bias"><span>Initial Target Error Bias ($d=2$)</span><span class="val" id="val-bias">68%</span></label>
               <input id="slider-bias" type="range" min="35" max="85" value="68" />
               <div class="ctrl-hint">Higher bias = stronger mistaken initial prediction on $q_0$</div>
             </div>
             <div class="ctrl-group">
-              <label for="slider-aux">Auxiliary Probe Reliability ($A_1, A_2$) <span class="val" id="val-aux">78%</span></label>
+              <label for="slider-aux"><span>Auxiliary Probe Reliability ($A_1, A_2$)</span><span class="val" id="val-aux">78%</span></label>
               <input id="slider-aux" type="range" min="35" max="92" value="78" />
               <div class="ctrl-hint">Confidence of independent count checks ($b=5$, $m=2$)</div>
             </div>
             <div class="ctrl-group">
-              <label for="slider-budget">Call Budget $B$ <span class="val" id="val-budget">B = 5</span></label>
+              <label for="slider-budget"><span>Call Budget ($B$)</span><span class="val" id="val-budget">B = 5</span></label>
               <input id="slider-budget" type="range" min="3" max="9" step="2" value="5" />
               <div class="ctrl-hint">Compare effective measurements $B_{\mathrm{eff}}$ as $B \in \{3,5,7,9\}$</div>
             </div>
@@ -631,6 +631,6 @@
     <img id="lightbox-img" src="" alt="" />
   </div>
 
-  <script src="script.js"></script>
+  <script src="script.js?v=3"></script>
 </body>
 </html>
