@@ -606,6 +606,40 @@ section {
   margin-right: 5px;
 }
 
+.video-right-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sound-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--warm-bright);
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(249, 115, 22, 0.42);
+  background: var(--warm-soft);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.sound-btn:hover {
+  border-color: var(--warm-bright);
+  transform: translateY(-1px);
+}
+.sound-btn .ico-unmuted { display: none; }
+.sound-btn.unmuted {
+  color: var(--teal-bright);
+  border-color: rgba(20, 184, 166, 0.45);
+  background: var(--teal-soft);
+}
+.sound-btn.unmuted .ico-muted { display: none; }
+.sound-btn.unmuted .ico-unmuted { display: inline; }
+
 .download-btn {
   display: inline-flex;
   align-items: center;

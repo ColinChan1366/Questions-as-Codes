@@ -1,0 +1,34 @@
+WEBVTT
+
+1
+00:00:00.250 --> 00:00:04.050
+Scaling test-time compute often repeats the same visual question — and repeats shared perceptual errors.
+
+2
+00:00:04.350 --> 00:00:07.450
+On this street scene (5 bicycles, 2 motorcycles), Self-Consistency asks the exact same target question 5 times.
+
+3
+00:00:07.550 --> 00:00:10.050
+Correlated errors (rho = 0.74) collapse 5 calls into 1.50 effective measurements — locking in the wrong answer.
+
+4
+00:00:10.350 --> 00:00:13.750
+QCV compiles constraint-linked checks (d = b - m), reusing a single visual encoding across a frozen VLM.
+
+5
+00:00:13.850 --> 00:00:17.450
+Mahalanobis projection excludes infeasible tuples and snaps onto (3, 5, 2) — recovering the true answer.
+
+6
+00:00:17.800 --> 00:00:21.000
+At matched FLOPs, QCV reaches 78.4% (+4.5 pp) and beats MCTS by +2.6 pp while cutting latency by 33.7%.
+
+7
+00:00:21.100 --> 00:00:23.850
+Gains transfer across all 16 VLM-dataset pairs, correcting 27.3% of initial errors while corrupting only 3.6%.
+
+8
+00:00:24.150 --> 00:00:27.750
+Questions as Codes (AAAI 2027) — Explore the interactive 2D projection lab and full benchmarks below.
+

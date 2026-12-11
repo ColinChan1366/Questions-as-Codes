@@ -163,6 +163,30 @@
   }
 
   if (qcvVideo) {
+    const soundBtn = document.getElementById('sound-toggle');
+    const soundLbl = document.getElementById('sound-lbl');
+
+    function syncSoundUI() {
+      if (!soundBtn || !soundLbl) return;
+      const isOn = !qcvVideo.muted;
+      soundBtn.classList.toggle('unmuted', isOn);
+      soundBtn.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+      soundLbl.textContent = isOn ? 'Sound On' : 'Unmute Sound';
+    }
+
+    if (soundBtn) {
+      soundBtn.addEventListener('click', function () {
+        qcvVideo.muted = !qcvVideo.muted;
+        if (!qcvVideo.muted) {
+          qcvVideo.volume = 0.85;
+          qcvVideo.play().catch(function () {});
+        }
+        syncSoundUI();
+      });
+      qcvVideo.addEventListener('volumechange', syncSoundUI);
+      syncSoundUI();
+    }
+
     chapterBtns.forEach(function (btn) {
       btn.addEventListener('click', function () {
         const sec = parseFloat(btn.getAttribute('data-seek')) || 0;
