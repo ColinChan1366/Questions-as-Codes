@@ -171,14 +171,19 @@
       const isOn = !qcvVideo.muted;
       soundBtn.classList.toggle('unmuted', isOn);
       soundBtn.setAttribute('aria-pressed', isOn ? 'true' : 'false');
-      soundLbl.textContent = isOn ? 'Sound On' : 'Unmute Sound';
+      soundLbl.textContent = isOn ? 'Voiceover On' : 'Unmute Voiceover';
     }
+
+    let userSeeked = false;
 
     if (soundBtn) {
       soundBtn.addEventListener('click', function () {
-        qcvVideo.muted = !qcvVideo.muted;
-        if (!qcvVideo.muted) {
-          qcvVideo.volume = 0.85;
+        const wasMuted = qcvVideo.muted;
+        qcvVideo.muted = !wasMuted;
+        if (wasMuted) {
+          // If visitor unmutes midway through muted autoplay (without manual chapter seek), restart cleanly from 0:00
+          if (!userSeeked && qcvVideo.currentTime > 3) qcvVideo.currentTime = 0;
+          qcvVideo.volume = 0.9;
           qcvVideo.play().catch(function () {});
         }
         syncSoundUI();
@@ -189,6 +194,7 @@
 
     chapterBtns.forEach(function (btn) {
       btn.addEventListener('click', function () {
+        userSeeked = true;
         const sec = parseFloat(btn.getAttribute('data-seek')) || 0;
         qcvVideo.currentTime = sec;
         qcvVideo.play().catch(function () {});
@@ -197,7 +203,7 @@
 
     qcvVideo.addEventListener('timeupdate', function () {
       const cur = qcvVideo.currentTime || 0;
-      const dur = qcvVideo.duration || 28;
+      const dur = Number.isFinite(qcvVideo.duration) ? qcvVideo.duration : 68;
       if (timecodeEl) timecodeEl.textContent = fmtTime(cur) + ' / ' + fmtTime(dur);
       chapterBtns.forEach(function (btn) {
         const s = parseFloat(btn.getAttribute('data-seek')) || 0;

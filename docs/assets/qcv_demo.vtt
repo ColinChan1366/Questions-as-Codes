@@ -1,34 +1,38 @@
 WEBVTT
 
 1
-00:00:00.250 --> 00:00:04.050
-Scaling test-time compute often repeats the same visual question — and repeats shared perceptual errors.
+00:00:00.280 --> 00:00:03.860
+Why does scaling test-time compute so often hit a wall on visual reasoning?
 
 2
-00:00:04.350 --> 00:00:07.450
-On this street scene (5 bicycles, 2 motorcycles), Self-Consistency asks the exact same target question 5 times.
+00:00:04.040 --> 00:00:07.722
+Meet Questions as Codes (QCV) — accepted to AAAI 2027.
 
 3
-00:00:07.550 --> 00:00:10.050
-Correlated errors (rho = 0.74) collapse 5 calls into 1.50 effective measurements — locking in the wrong answer.
+00:00:08.322 --> 00:00:16.538
+True scene: 5 bicycles, 2 motorcycles (d* = 3) — yet Self-Consistency repeats the same question 5 times.
 
 4
-00:00:10.350 --> 00:00:13.750
-QCV compiles constraint-linked checks (d = b - m), reusing a single visual encoding across a frozen VLM.
+00:00:16.718 --> 00:00:24.979
+Correlated errors (rho = 0.74) collapse 5 calls into 1.50 effective measurements — locking in y_hat = 2.
 
 5
-00:00:13.850 --> 00:00:17.450
-Mahalanobis projection excludes infeasible tuples and snaps onto (3, 5, 2) — recovering the true answer.
+00:00:25.579 --> 00:00:35.294
+QCV compiles constraint-linked checks (d = b - m), reusing one cached visual pass across a frozen VLM.
 
 6
-00:00:17.800 --> 00:00:21.000
-At matched FLOPs, QCV reaches 78.4% (+4.5 pp) and beats MCTS by +2.6 pp while cutting latency by 33.7%.
+00:00:35.474 --> 00:00:44.729
+Mahalanobis projection rules out infeasible tuples and snaps onto (3, 5, 2) — recovering y_hat = 3.
 
 7
-00:00:21.100 --> 00:00:23.850
-Gains transfer across all 16 VLM-dataset pairs, correcting 27.3% of initial errors while corrupting only 3.6%.
+00:00:45.329 --> 00:00:53.040
+At matched FLOPs, QCV reaches 78.4% (+4.5 pp) — beating MCTS by +2.6 pp at 33.7% lower latency.
 
 8
-00:00:24.150 --> 00:00:27.750
-Questions as Codes (AAAI 2027) — Explore the interactive 2D projection lab and full benchmarks below.
+00:00:53.220 --> 00:01:00.367
+All 16/16 VLM-dataset pairs improve: 27.3% initial errors corrected vs. only 3.6% corrupted.
+
+9
+00:01:00.967 --> 00:01:06.893
+Training-free, verifier-free, and faster than search — explore the interactive 2D projection lab below.
 
