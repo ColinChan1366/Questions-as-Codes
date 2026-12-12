@@ -1,718 +1,484 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en" data-theme="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Questions as Codes: Correcting Multimodal Reasoning at Test Time (AAAI 2027)</title>
-  <meta name="description" content="Question-Code Verification (QCV): training-free test-time scaling for frozen VLMs via covariance-whitened auxiliary questions and Mahalanobis feasible-code projection. Accepted to AAAI 2027." />
-  <meta name="theme-color" content="#050811" />
-
-  <!-- OpenGraph / Twitter Social Share Card -->
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="Questions as Codes: Correcting Multimodal Reasoning at Test Time" />
-  <meta property="og:description" content="AAAI 2027 · QCV turns repeated test-time calls into complementary visual evidence: +4.5 pp macro accuracy (16/16 improve), +2.6 pp over FLOP-matched MCTS at -33.7% latency, cutting error correlation from 0.74 to 0.13." />
-  <meta property="og:url" content="https://colinchan1366.github.io/Questions-as-Codes/" />
-  <meta property="og:image" content="https://colinchan1366.github.io/Questions-as-Codes/assets/og-card.png" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Questions as Codes (AAAI 2027)" />
-  <meta name="twitter:description" content="Training-free Question-Code Verification (QCV) for frozen VLMs: +4.5 pp accuracy, -33.7% latency vs. MCTS, error correlation 0.74 → 0.13." />
-  <meta name="twitter:image" content="https://colinchan1366.github.io/Questions-as-Codes/assets/og-card.png" />
-
-  <!-- Fonts & KaTeX -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
-
-  <link rel="stylesheet" href="styles.css?v=8" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Questions as Codes: Correcting Multimodal Reasoning at Test Time · AAAI 2027</title>
+  <meta name="description" content="Question-Code Verification uses related questions to correct errors in vision-language models without retraining. Explore the AAAI 2027 paper, interactive example and benchmark results.">
+  <link rel="canonical" href="https://colinchan1366.github.io/Questions-as-Codes/">
+  <meta name="theme-color" content="#080d1c">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Questions as Codes: Correcting Multimodal Reasoning at Test Time">
+  <meta property="og:description" content="AAAI 2027 · Explore how Question-Code Verification improved macro accuracy from 73.9% to 78.4% on Qwen2.5-VL-7B.">
+  <meta property="og:url" content="https://colinchan1366.github.io/Questions-as-Codes/">
+  <meta property="og:image" content="https://colinchan1366.github.io/Questions-as-Codes/assets/og-card.png">
+  <meta property="og:image:alt" content="Questions as Codes, AAAI 2027. QCV improves macro accuracy by 4.5 percentage points on Qwen2.5-VL-7B.">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="citation_title" content="Questions as Codes: Correcting Multimodal Reasoning at Test Time">
+  <meta name="citation_author" content="Chen, Jianfeng">
+  <meta name="citation_author" content="Zhang, Meimei">
+  <meta name="citation_author" content="Shi, Shangqing">
+  <meta name="citation_author" content="Zhang, Haoliang">
+  <meta name="citation_author" content="Sun, Xiaoxuan">
+  <meta name="citation_author" content="Zhang, Xander">
+  <meta name="citation_conference_title" content="AAAI Conference on Artificial Intelligence">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/newsreader-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
   <script>
-    (function () {
-      function applyTheme(theme) {
-        document.documentElement.setAttribute('data-theme', theme);
-        document.documentElement.style.colorScheme = theme;
-        var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', theme === 'dark' ? '#050811' : '#f8fafc');
-        var btn = document.getElementById('theme-toggle');
-        if (btn) btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
-      }
-      var initial = 'dark';
-      try {
-        var saved = localStorage.getItem('qcv-theme');
-        if (saved === 'dark' || saved === 'light') initial = saved;
-      } catch (e) {}
-      applyTheme(initial);
-      window.toggleQcvTheme = function () {
-        var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-        var next = cur === 'dark' ? 'light' : 'dark';
-        applyTheme(next);
-        try { localStorage.setItem('qcv-theme', next); } catch (e) {}
-      };
-    })();
+    try {
+      const theme = localStorage.getItem('qcv-theme');
+      if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme;
+    } catch {}
   </script>
+  <link rel="stylesheet" href="styles.css?v=10">
+  <link rel="stylesheet" href="lab.css?v=10">
+  <script defer src="script.js?v=10"></script>
+  <script defer src="lab.js?v=10"></script>
 </head>
-<body>
-
-  <!-- Scroll Progress Hairline -->
-  <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
-
-  <!-- Floating Glass Navbar -->
+<body id="top">
+  <a class="skip" href="#overview">Skip to paper</a>
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="ext" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+    <symbol id="doc" viewBox="0 0 24 24"><path d="M13 2H5v20h14V8zM13 2v6h6M9 13h6M9 17h4"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l14-8z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="code" viewBox="0 0 24 24"><path d="m7 6-5 6 5 6m10-12 5 6-5 6m-3-15-4 18"/></symbol>
+    <symbol id="zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6m-14-11h6m-3-3v6"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></symbol>
+    <symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-1.95c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11.04 11.04 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.42.36.79 1.06.79 2.14v3.17c0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></symbol>
+  </svg>
   <header class="topbar">
-    <div class="topbar-inner">
-      <a href="#top" class="brand">
-        <span class="brand-mark" aria-hidden="true">Q</span>
-        <span>Questions as Codes</span>
-      </a>
-      <nav class="nav-links" aria-label="Primary">
-        <a href="#video">Video</a>
+    <div class="container top-inner">
+      <a class="brand" href="#top"><img src="assets/mark.svg" width="32" height="32" alt="">Questions as Codes</a>
+      <nav id="nav" aria-label="Paper">
         <a href="#overview">Overview</a>
-        <a href="#demo">Interactive Lab</a>
+        <a href="#results">Results</a>
         <a href="#method">Method</a>
-        <a href="#results">Benchmarks</a>
-        <a href="#citation">BibTeX</a>
+        <a href="#demo">Interactive demo</a>
+        <a href="#video">Video</a>
+        <a href="#citation">Citation</a>
       </nav>
-      <button id="theme-toggle" class="theme-btn" type="button" onclick="window.toggleQcvTheme()" aria-label="Toggle color theme" title="Switch light / dark mode">
-        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.2M12 19.8V22M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2 12h2.2M19.8 12H22M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56"/></svg>
-        <span class="theme-lbl-dark">Dark</span>
-        <span class="theme-lbl-light">Light</span>
-      </button>
+      <div class="tools">
+        <a href="https://github.com/ColinChan1366/Questions-as-Codes" class="repo" aria-label="GitHub repository"><svg class="icon i-github" aria-hidden="true"><use href="#github"/></svg><span>GitHub</span><svg class="icon i-ext" aria-hidden="true"><use href="#ext"/></svg></a>
+        <button id="theme" class="icon-button" type="button" aria-label="Dark mode" hidden><svg class="icon i-moon" aria-hidden="true"><use href="#moon"/></svg><svg class="icon i-sun" aria-hidden="true"><use href="#sun"/></svg></button>
+        <button id="menu-toggle" class="icon-button" type="button" aria-controls="nav" aria-expanded="false" aria-label="Navigation" hidden><svg class="icon i-menu" aria-hidden="true"><use href="#menu"/></svg><svg class="icon i-close" aria-hidden="true"><use href="#close"/></svg></button>
+      </div>
     </div>
   </header>
-
-  <main id="top">
-    <!-- Hero Section -->
-    <section class="hero">
-      <div class="hero-aurora" aria-hidden="true"></div>
-      <canvas id="hero-canvas" aria-hidden="true"></canvas>
-
+  <main>
+    <section id="overview" aria-labelledby="title">
       <div class="container">
-        <div class="venue-pill">
-          <span class="venue-dot" aria-hidden="true"></span>
-          <span>AAAI 2027 &middot; Main Technical Track</span>
-        </div>
-
-        <h1 class="hero-title">
-          Questions as Codes:<br />
-          <span class="grad-text">Correcting Multimodal Reasoning</span> at Test Time
-        </h1>
-
-        <div class="hero-authors" aria-label="Authors">
-          <span class="hero-author lead"><a href="https://openreview.net/profile?id=~Jianfeng_Chen1" target="_blank" rel="noopener">Jianfeng Chen</a><sup>1</sup></span>
-          <span class="hero-author"><a href="https://scholar.google.com/citations?user=Xsgmdf0AAAAJ&amp;hl=en" target="_blank" rel="noopener">Meimei Zhang</a><sup>2</sup></span>
-          <span class="hero-author"><a href="https://scholar.google.com/citations?user=F5DCiFsAAAAJ&amp;hl=en" target="_blank" rel="noopener">Shangqing Shi</a><sup>3</sup></span>
-          <span class="hero-author"><a href="https://scholar.google.com/citations?user=TzSLvYYAAAAJ&amp;hl=en" target="_blank" rel="noopener">Haoliang Zhang</a><sup>4</sup></span>
-          <span class="hero-author"><a href="https://scholar.google.com/citations?user=l8Fc-VwAAAAJ&amp;hl=en" target="_blank" rel="noopener">Xiaoxuan Sun</a><sup>5</sup></span>
-          <span class="hero-author"><a href="https://scholar.google.com/citations?user=dV05n_gAAAAJ&amp;hl=en" target="_blank" rel="noopener">Xander Zhang</a><sup>6,7</sup></span>
-        </div>
-
-        <div class="hero-affiliations" aria-label="Affiliations">
-          <span class="hero-affil"><sup>1</sup>Columbia University</span>
-          <span class="hero-affil"><sup>2</sup>Amazon</span>
-          <span class="hero-affil"><sup>3</sup>Southeast University</span>
-          <span class="hero-affil"><sup>4</sup>University of Oklahoma</span>
-          <span class="hero-affil"><sup>5</sup>University of Southern California</span>
-          <span class="hero-affil"><sup>6</sup>National University of Singapore</span>
-          <span class="hero-affil"><sup>7</sup>Carnegie Mellon University</span>
-        </div>
-
-        <p class="hero-venue-sub">Accepted to the 41st Annual AAAI Conference on Artificial Intelligence (AAAI-27 Main Technical Track)</p>
-
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="https://openreview.net/forum?id=9WyoiiXwzI" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-            Paper (OpenReview)
-          </a>
-          <a class="btn btn-warm" href="#video">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-            Watch Demo
-          </a>
-          <a class="btn" href="https://github.com/ColinChan1366/Questions-as-Codes" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-1.95c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11.04 11.04 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.42.36.79 1.06.79 2.14v3.17c0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
-            Code (Coming Soon)
-          </a>
-          <a class="btn" href="#demo">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/></svg>
-            2D Projection Lab
-          </a>
-          <a class="btn" href="#citation">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-            BibTeX
-          </a>
-        </div>
-
-        <!-- Cinema Theatre Video Stage -->
-        <div id="video" class="cinema-stage">
-          <div class="cinema-glow" aria-hidden="true"></div>
-          <div class="video-shell">
-            <div class="video-chrome">
-              <div class="chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-              <span>qcv_demo.mp4 &middot; 1600&times;900 &middot; Voiceover, SFX &amp; Captions</span>
-              <span id="video-timecode">0:00 / 1:08</span>
-            </div>
-            <div class="video-frame">
-              <video id="qcv-video" controls autoplay muted loop playsinline preload="metadata" poster="assets/video-poster.png?v=9">
-                <source src="assets/qcv_demo.mp4?v=9" type="video/mp4" />
-                <track kind="captions" src="assets/qcv_demo.vtt?v=9" srclang="en" label="English" />
-                Your browser does not support HTML5 video. <a href="assets/qcv_demo.mp4">Download MP4</a>.
-              </video>
-            </div>
-            <div class="video-bar">
-              <div class="chapter-pills" aria-label="Video chapters">
-                <button type="button" class="chapter-btn active" data-seek="0" data-end="8.07"><span class="ts">0:00</span>Overview</button>
-                <button type="button" class="chapter-btn" data-seek="8.07" data-end="25.33"><span class="ts">0:08</span>Correlated Errors</button>
-                <button type="button" class="chapter-btn" data-seek="25.33" data-end="45.08"><span class="ts">0:25</span>QCV Projection</button>
-                <button type="button" class="chapter-btn" data-seek="45.08" data-end="68.5"><span class="ts">0:45</span>Benchmarks &amp; Speed</button>
-              </div>
-              <div class="video-right-actions">
-                <button type="button" id="sound-toggle" class="sound-btn" aria-pressed="false" title="Toggle voiceover and sound effects">
-                  <svg class="ico-muted" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
-                  <svg class="ico-unmuted" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-                  <span id="sound-lbl">Unmute Voiceover</span>
-                </button>
-                <a class="download-btn" href="assets/qcv_demo.mp4?v=9" download="Questions-as-Codes-AAAI2027-Demo.mp4">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                  Download MP4
-                </a>
-              </div>
+        <div class="hero">
+          <div class="intro">
+            <div class="venue"><strong>AAAI 2027</strong><span>Main Technical Track</span></div>
+            <h1 id="title">Questions as <em>Codes</em><span class="sr-only">:</span>
+              <span class="subtitle">Correcting Multimodal Reasoning at Test Time</span>
+            </h1>
+            <p>Asking the same question twice can repeat the same mistake. Question-Code Verification (QCV) asks related questions and uses their answers to correct a vision-language model without retraining it.</p>
+            <div class="actions">
+              <a class="button primary" href="https://openreview.net/forum?id=9WyoiiXwzI"><svg class="icon i-doc" aria-hidden="true"><use href="#doc"/></svg>Read paper<svg class="icon i-ext" aria-hidden="true"><use href="#ext"/></svg></a>
+              <a class="button" href="#video"><svg class="icon i-play" aria-hidden="true"><use href="#play"/></svg>Watch video</a>
+              <a class="button" href="#citation"><svg class="icon i-code" aria-hidden="true"><use href="#code"/></svg>BibTeX</a>
             </div>
           </div>
+          <div class="diagram"><img src="assets/projection-dark.svg" class="night" alt="A model observation z projects onto a feasible answer code ĉ." width="620" height="390"><img class="day" src="assets/projection.svg" alt="A model observation z projects onto a feasible answer code ĉ." width="620" height="390" fetchpriority="high"></div>
+        </div>
+        <div class="credits">
+          <div class="hero-authors" role="group" aria-label="Authors">
+          <span><a href="https://openreview.net/profile?id=~Jianfeng_Chen1" target="_blank" rel="noopener">Jianfeng Chen</a><sup>1</sup></span>
+          <span>Meimei Zhang<sup>2</sup></span>
+          <span><a href="https://scholar.google.com/citations?user=F5DCiFsAAAAJ&amp;hl=en" target="_blank" rel="noopener">Shangqing Shi</a><sup>3</sup></span>
+          <span><a href="https://scholar.google.com/citations?user=TzSLvYYAAAAJ&amp;hl=en" target="_blank" rel="noopener">Haoliang Zhang</a><sup>4</sup></span>
+          <span>Xiaoxuan Sun<sup>5</sup></span>
+          <span><a href="https://scholar.google.com/citations?user=dV05n_gAAAAJ&amp;hl=en" target="_blank" rel="noopener">Xander Zhang</a><sup>6,7</sup></span>
+        </div>
+
+        <div class="hero-affiliations" role="group" aria-label="Affiliations">
+          <span><sup>1</sup>Columbia University</span>
+          <span><sup>2</sup>Amazon</span>
+          <span><sup>3</sup>Southeast University</span>
+          <span><sup>4</sup>University of Oklahoma</span>
+          <span><sup>5</sup>University of Southern California</span>
+          <span><sup>6</sup>National University of Singapore</span>
+          <span><sup>7</sup>Carnegie Mellon University</span>
+        </div>
+        </div>
+      </div>
+      <div class="highlights">
+        <div class="container facts">
+          <a href="#results">
+            <b>+4.5 <small>pp</small></b>
+            <span>Higher macro accuracy</span>
+            <p>73.9% to 78.4% on Qwen2.5-VL-7B</p>
+          </a>
+          <a href="#tab-eff">
+            <b>33.7<small>%</small></b>
+            <span>Lower median latency</span>
+            <p>1.12 s vs. 1.69 s for matched MCTS</p>
+          </a>
+          <a href="#tab-geom">
+            <b>27.3<small>%</small></b>
+            <span>Initial errors corrected</span>
+            <p>3.6% of correct answers became wrong</p>
+          </a>
         </div>
       </div>
     </section>
 
-    <!-- Bento Highlights & TL;DR -->
-    <section id="overview" style="padding-top: 24px;">
+    <section id="results" class="section" aria-labelledby="results-title">
       <div class="container">
-        <div class="bento-grid">
-          <div class="bento-card span-3" data-reveal>
-            <div class="bento-tag">Macro Accuracy</div>
-            <div class="bento-num c-accent" data-count="+4.5 pp">+4.5 pp</div>
-            <div class="bento-title">16 / 16 Pairs Improve</div>
-            <div class="bento-desc">73.9% &rarr; 78.4% on Qwen2.5-VL-7B; +4.9 pp on LLaVA-OV, +4.6 pp on InternVL3.</div>
-            <div class="mini-gauge"><span style="width: 88%; background: linear-gradient(90deg, #2563eb, #60a5fa);"></span></div>
+        <div class="section-heading">
+          <div>
+            <h2 id="results-title">Benchmark results</h2>
+            <p>QCV improved accuracy across all 16 model and dataset combinations in <a href="assets/fig1.png" data-figure="Figure 1. Accuracy gains across four models and four benchmarks.">Figure 1</a>.</p>
           </div>
-
-          <div class="bento-card span-3" data-reveal>
-            <div class="bento-tag">Wall-Clock Speed</div>
-            <div class="bento-num c-teal" data-count="-33.7%">&minus;33.7%</div>
-            <div class="bento-title">Faster Than MCTS</div>
-            <div class="bento-desc">1.12s vs. 1.69s median latency on A100 while gaining <strong>+2.6 pp</strong> at matched FLOPs.</div>
-            <div class="mini-gauge"><span style="width: 78%; background: linear-gradient(90deg, #0d9488, #2dd4bf);"></span></div>
+          <button type="button" id="csv" class="button" aria-label="Download CSV" hidden><svg class="icon i-down" aria-hidden="true"><use href="#down"/></svg><span>Download CSV</span></button>
+        </div>
+        <div class="tabs" aria-label="Benchmark views">
+          <a href="#tab-main">Accuracy</a>
+          <a href="#tab-eff">Compute &amp; latency</a>
+          <a href="#tab-geom">Error analysis</a>
+          <a href="#tab-scale">Scaling</a>
+        </div>
+        <div id="tab-main" class="panel">
+          <div class="comparison" hidden>
+            <div class="compare-controls">
+              <label>Model<select id="model"></select></label>
+              <label>Baseline<select id="baseline"></select></label>
+            </div>
+            <div class="chart-layout">
+              <div class="summary" aria-live="polite" aria-atomic="true">
+                <h3>Macro accuracy</h3>
+                <div class="score" id="score"></div>
+                <p id="difference"></p>
+                <p class="explanation">Averages include the original answers for questions QCV could not verify.</p>
+              </div>
+              <div class="chart">
+                <div class="chart-heading">
+                  <span>Accuracy (%)</span>
+                  <div class="legend"><span id="baseline-name"></span><span>QCV</span></div>
+                </div>
+                <div class="plot">
+                  <div class="axis" aria-hidden="true"><span>100</span><span>75</span><span>50</span><span>25</span><span>0</span></div>
+                  <div id="bars"></div>
+                </div>
+              </div>
+            </div>
           </div>
-
-          <div class="bento-card span-3" data-reveal>
-            <div class="bento-tag">Decorrelation</div>
-            <div class="bento-num c-warm">0.74 &rarr; 0.13</div>
-            <div class="bento-title">Effective Budget $B_{\mathrm{eff}}$</div>
-            <div class="bento-desc">Cuts pairwise error correlation &times;5.7, raising $B_{\mathrm{eff}}$ from 1.50 to <strong>4.56</strong> at $B=5$.</div>
-            <div class="mini-gauge"><span style="width: 91%; background: linear-gradient(90deg, #ea580c, #fb923c);"></span></div>
+          <details class="table-details" open>
+            <summary>Table 1 · Accuracy by method and model</summary>
+            <p>The default budget is five calls. Table 1 reports three models. Figure 1 also includes Qwen2.5-VL-3B. All scores are percentages. Gains use the macro averages reported in Table 1.</p>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Benchmark scores">
+            <table>
+              <thead><tr><th scope="col">Method</th><th scope="col">VLM / LLM backbone</th><th scope="col">CLEVR</th><th scope="col">GQA</th><th scope="col">ChartQA</th><th scope="col">AGQA-Decomp</th><th scope="col">Macro avg.</th></tr></thead>
+              <tbody>
+              <tr><th scope="row">Target-only</th><td>Qwen2.5-VL-7B / Qwen2.5-7B</td><td>88.8</td><td>68.0</td><td>83.7</td><td>54.9</td><td>73.9</td></tr>
+              <tr><th scope="row">Repeated target</th><td>Qwen2.5-VL-7B / Qwen2.5-7B</td><td>89.1</td><td>68.2</td><td>84.0</td><td>55.3</td><td>74.2</td></tr>
+              <tr><th scope="row">Self-Consistency (Wang et al. 2023)</th><td>Qwen2.5-VL-7B / Qwen2.5-7B</td><td>89.6</td><td>68.7</td><td>84.5</td><td>56.4</td><td>74.8</td></tr>
+              <tr><th scope="row">Least-to-Most (Zhou et al. 2023)</th><td>Qwen2.5-VL-7B / Qwen2.5-7B</td><td>89.9</td><td>69.2</td><td>84.7</td><td>56.2</td><td>75.0</td></tr>
+              <tr><th scope="row">Best-of-N (Lin et al. 2025)</th><td>Qwen2.5-VL-7B / Qwen2.5-7B</td><td>90.1</td><td>69.3</td><td>85.0</td><td>57.2</td><td>75.4</td></tr>
+              <tr><th scope="row">Visual question decomposition (Zhang et al. 2024)</th><td>Qwen2.5-VL-7B / Qwen2.5-7B</td><td>90.2</td><td>69.5</td><td>85.1</td><td>57.1</td><td>75.5</td></tr>
+              <tr><th scope="row">Beam Search (Lin et al. 2025)</th><td>Qwen2.5-VL-7B / Qwen2.5-7B</td><td>90.4</td><td>69.6</td><td>85.2</td><td>57.1</td><td>75.6</td></tr>
+              <tr><th scope="row">MCTS (Lin et al. 2025)</th><td>Qwen2.5-VL-7B / Qwen2.5-7B</td><td>90.6</td><td>69.8</td><td>85.5</td><td>57.3</td><td>75.8</td></tr>
+              <tr><th scope="row">Implication projection (Tascon-Morales et al. 2023)</th><td>Qwen2.5-VL-7B / Qwen2.5-7B</td><td>90.8</td><td>69.9</td><td>85.7</td><td>57.2</td><td>75.9</td></tr>
+              <tr><th scope="row">Fixed related probes</th><td>Qwen2.5-VL-7B / Qwen2.5-7B</td><td>91.3</td><td>70.6</td><td>86.3</td><td>58.1</td><td>76.6</td></tr>
+              <tr><th scope="row">Random-QCV</th><td>Qwen2.5-VL-7B / Qwen2.5-7B</td><td>91.1</td><td>70.4</td><td>86.1</td><td>58.7</td><td>76.6</td></tr>
+              <tr><th scope="row">Reliability-QCV</th><td>Qwen2.5-VL-7B / Qwen2.5-7B</td><td>91.6</td><td>70.9</td><td>86.5</td><td>58.9</td><td>77.0</td></tr>
+              <tr><th scope="row">Diagonal-QCV</th><td>Qwen2.5-VL-7B / Qwen2.5-7B</td><td>92.4</td><td>71.8</td><td>87.0</td><td>58.8</td><td>77.5</td></tr>
+              <tr class="highlight-row"><th scope="row">QCV</th><td>Qwen2.5-VL-7B / Qwen2.5-7B</td><td>93.5</td><td>72.7</td><td>87.6</td><td>59.7</td><td>78.4</td></tr>
+              <tr><th scope="row">Target-only</th><td>LLaVA-OneVision-7B / Qwen2-7B</td><td>86.9</td><td>65.5</td><td>79.9</td><td>53.2</td><td>71.4</td></tr>
+              <tr class="highlight-row"><th scope="row">QCV</th><td>LLaVA-OneVision-7B / Qwen2-7B</td><td>91.9</td><td>70.5</td><td>84.8</td><td>58.1</td><td>76.3</td></tr>
+              <tr><th scope="row">Target-only</th><td>InternVL3-8B / Qwen2.5-7B</td><td>89.5</td><td>69.4</td><td>84.9</td><td>55.8</td><td>74.9</td></tr>
+              <tr class="highlight-row"><th scope="row">QCV</th><td>InternVL3-8B / Qwen2.5-7B</td><td>94.3</td><td>73.9</td><td>88.5</td><td>61.2</td><td>79.5</td></tr>
+              </tbody>
+            </table>
           </div>
-
-          <div class="bento-card span-3" data-reveal>
-            <div class="bento-tag">Reliable Revision</div>
-            <div class="bento-num c-cyan">27.3% / 3.6%</div>
-            <div class="bento-title">85.7% Error AUROC</div>
-            <div class="bento-desc">Corrects 27.3% of initially wrong answers while changing only 3.6% of correct ones.</div>
-            <div class="mini-gauge"><span style="width: 85.7%; background: linear-gradient(90deg, #0891b2, #22d3ee);"></span></div>
+          </details>
+          <p class="note">On Qwen2.5-VL-7B, QCV beat the strongest non-QCV baseline, implication projection, by <strong>2.5 percentage points</strong> at matched compute.</p>
+        </div>
+        <div id="tab-eff" class="panel">
+          <div class="research-split">
+            <div class="analysis">
+              <h3>Less time per example</h3>
+              <p>QCV achieved <strong>2.6 percentage points higher accuracy</strong> than compute-matched MCTS while reducing median latency by <strong>33.7%</strong>.</p>
+              <p>QCV reuses the image encoding and scores candidate answers in batches. All four methods ran on one NVIDIA A100 40 GB with Qwen2.5-VL-7B and a budget of five calls.</p>
+            </div>
+            <div>
+              <h4>Table 2 · Compute per example</h4>
+              <div class="table-scroll" tabindex="0" role="region" aria-label="Compute per example">
+                <table>
+                  <thead><tr><th scope="col">Method</th><th scope="col">FLOPs (10¹²)</th><th scope="col">Median (s)</th><th scope="col">Accuracy (%)</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Self-Consistency</th><td>18.6</td><td>1.54</td><td>74.8</td></tr>
+                    <tr><th scope="row">Best-of-N</th><td>18.7</td><td>1.67</td><td>75.4</td></tr>
+                    <tr><th scope="row">MCTS</th><td>18.8</td><td>1.69</td><td>75.8</td></tr>
+                    <tr class="highlight-row"><th scope="row">QCV</th><td>18.9</td><td>1.12</td><td>78.4</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
-
-          <div class="bento-card span-12 tldr-bento" data-reveal>
-            <span class="tldr-pill">TL;DR</span>
-            <p>
-              More test-time samples do not guarantee more independent visual evidence: Self-Consistency, Best-of-$N$, and MCTS ask the same question repeatedly and inherit shared perceptual errors. <strong>Question-Code Verification (QCV)</strong> compiles relation-linked auxiliary questions as structured parity checks, selects complementary probes via covariance whitening, and projects calibrated distributions from a <em>frozen</em> VLM onto semantically feasible answer codes&mdash;requiring <strong>no verifier training</strong> and <strong>no test-time annotations</strong>.
-            </p>
+          <p class="note">Outside this comparison, nominal MCTS reached 76.8% accuracy using 5.4 times the FLOPs and 10.6 times the median latency of QCV.</p>
+        </div>
+        <div id="tab-geom" class="panel">
+          <div class="research-split">
+            <div class="analysis">
+              <h3>When answers change</h3>
+              <p>QCV corrected <strong>27.3%</strong> of initially wrong answers. Self-Consistency corrected <strong>11.9%</strong>. Of the answers that were initially right, QCV changed 3.6% to a wrong answer.</p>
+              <p>With five calls, mean error correlation fell from 0.74 for Self-Consistency to 0.13 for QCV. The effective budget rose from 1.50 to 4.56.</p>
+              <p>QCV covered 89.7% of examples. It returned the original answer on the rest.</p>
+            </div>
+            <figure>
+              <a href="assets/fig2.png" data-figure="Error correlation and correct measurement survival on four benchmarks." aria-label="Enlarge Figure 2">
+                <img src="assets/fig2.png" loading="lazy" width="2137" height="808" alt="Error correlation and correct measurement survival on four benchmarks.">
+                <svg class="icon i-zoom" aria-hidden="true"><use href="#zoom"/></svg>
+              </a>
+              <figcaption><strong>Figure 2.</strong> Related questions produced less correlated errors than repeated calls in all 24 paired settings.</figcaption>
+            </figure>
           </div>
+          <details class="table-details" open>
+            <summary>Table 3 · Error correction and detection</summary>
+            <p>Qwen2.5-VL-7B with five calls. All values are percentages except mean error correlation and effective budget. A dash means the paper does not report a value.</p>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Error metrics">
+            <table>
+              <thead><tr><th scope="col">Method</th><th scope="col">Accuracy</th><th scope="col">Coverage</th><th scope="col">Covered accuracy</th><th scope="col">Correction</th><th scope="col">Corruption</th><th scope="col">Error correlation</th><th scope="col">Effective budget</th><th scope="col">Survival</th><th scope="col">Error AUROC</th></tr></thead>
+              <tbody>
+              <tr><th scope="row">Repeated target</th><td>74.2</td><td>100.0</td><td>&ndash;</td><td>5.6</td><td>1.7</td><td>0.80</td><td>1.42</td><td>21.9</td><td>59.0</td></tr>
+              <tr><th scope="row">Self-Consistency</th><td>74.8</td><td>100.0</td><td>&ndash;</td><td>11.9</td><td>3.0</td><td>0.74</td><td>1.50</td><td>27.5</td><td>66.9</td></tr>
+              <tr><th scope="row">Best-of-N</th><td>75.4</td><td>100.0</td><td>&ndash;</td><td>16.8</td><td>3.9</td><td>0.71</td><td>1.55</td><td>30.2</td><td>69.6</td></tr>
+              <tr><th scope="row">MCTS</th><td>75.8</td><td>100.0</td><td>&ndash;</td><td>19.1</td><td>4.2</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>70.2</td></tr>
+              <tr><th scope="row">Visual question decomposition</th><td>75.5</td><td>100.0</td><td>&ndash;</td><td>17.7</td><td>4.2</td><td>0.28</td><td>3.01</td><td>56.9</td><td>72.5</td></tr>
+              <tr><th scope="row">Implication projection</th><td>75.9</td><td>100.0</td><td>&ndash;</td><td>16.2</td><td>3.1</td><td>0.23</td><td>3.39</td><td>60.8</td><td>74.9</td></tr>
+              <tr><th scope="row">Fixed related probes</th><td>76.6</td><td>91.8</td><td>77.9</td><td>21.8</td><td>4.1</td><td>0.17</td><td>4.01</td><td>66.0</td><td>76.3</td></tr>
+              <tr><th scope="row">Random-QCV</th><td>76.6</td><td>92.2</td><td>77.9</td><td>21.2</td><td>3.9</td><td>0.19</td><td>3.78</td><td>64.9</td><td>77.2</td></tr>
+              <tr><th scope="row">Diagonal-QCV</th><td>77.5</td><td>89.7</td><td>79.4</td><td>24.4</td><td>3.8</td><td>0.15</td><td>4.27</td><td>69.5</td><td>82.0</td></tr>
+              <tr class="highlight-row"><th scope="row">QCV</th><td>78.4</td><td>89.7</td><td>80.3</td><td>27.3</td><td>3.6</td><td>0.13</td><td>4.56</td><td>72.7</td><td>85.7</td></tr>
+              </tbody>
+            </table>
+          </div>
+          </details>
+        </div>
+        <div id="tab-scale" class="panel">
+          <div class="paired">
+            <figure>
+              <a href="assets/fig4.png" data-figure="Accuracy and initial error correction by separation and residual error." aria-label="Enlarge Figure 4">
+                <img src="assets/fig4.png" loading="lazy" width="1023" height="1151" alt="Accuracy and initial error correction by separation and residual error.">
+                <svg class="icon i-zoom" aria-hidden="true"><use href="#zoom"/></svg>
+              </a>
+              <figcaption><strong>Figure 4.</strong> Across 9,600 diagnostic examples, accuracy fell from 94.0% for κ below 0.8 to 57.0% for κ of at least 1.2. The corresponding error correction rates fell from 77.5% to 28.6%.</figcaption>
+            </figure>
+            <figure>
+              <a href="assets/fig5.png" data-figure="Failure geometry for budgets of three to nine calls." aria-label="Enlarge Figure 5">
+                <img src="assets/fig5.png" loading="lazy" width="2144" height="631" alt="Failure geometry for budgets of three to nine calls.">
+                <svg class="icon i-zoom" aria-hidden="true"><use href="#zoom"/></svg>
+              </a>
+              <figcaption><strong>Figure 5.</strong> As the budget grew from three calls to nine, QCV’s effective budget rose from 2.66 to 7.23. The share of initial errors corrected rose from 22.8% to 32.5%.</figcaption>
+            </figure>
+          </div>
+          <p class="note">Across 480 combinations of configurations, methods and call budgets, correction rates rose with effective budget (Spearman ρ = 0.612) and fell as errors became more correlated (ρ = −0.673).</p>
         </div>
       </div>
     </section>
 
-    <!-- Abstract & Teaser Figure 1 -->
-    <section id="abstract">
+    <section class="section" id="method" aria-labelledby="method-title">
       <div class="container">
-        <div class="abstract-grid">
-          <div class="figure-card" data-reveal>
-            <div class="figure-img-wrap">
-              <img src="assets/fig1.png" alt="Figure 1: From Repeated Computation to Complementary Evidence" data-zoom />
-              <span class="zoom-hint">Click to expand</span>
-            </div>
-            <div class="figure-caption">
-              <strong>Figure 1: From Repeated Computation to Complementary Evidence.</strong> Under matched test-time FLOPs ($B=5$), QCV converts repeated calls into independent, failure-resilient evidence (top), yielding consistent gains across all 16 backbone&ndash;dataset pairs (bottom).
-            </div>
+        <div class="section-heading">
+          <div>
+            <h2 id="method-title">How QCV works</h2>
+            <p>Related questions act like parity checks in an error-correcting code. If the model counts five bicycles and two motorcycles, its answer to “How many more bicycles?” must agree with both counts.</p>
           </div>
-
-          <div class="abstract-card" data-reveal>
-            <h2>Abstract</h2>
-            <p>
+        </div>
+        <div class="research-split method-layout">
+          <figure>
+              <a href="assets/fig3.png" data-figure="From the counting question to the final answer, with calibration, question selection and decoding." aria-label="Enlarge Figure 3">
+                <img src="assets/fig3.png" loading="lazy" width="2074" height="1131" alt="From the counting question to the final answer, with calibration, question selection and decoding.">
+                <svg class="icon i-zoom" aria-hidden="true"><use href="#zoom"/></svg>
+              </a>
+              <figcaption><strong>Figure 3.</strong> The two counts constrain the difference. Five bicycles minus two motorcycles gives three.</figcaption>
+            </figure>
+          <div class="steps">
+            <h3>Build a set of checks</h3>
+            <p>A task grammar turns the original question into related ones. Logical constraints define which answer combinations are possible.</p>
+            <h3>Choose complementary questions</h3>
+            <p>Calibration data reveal which questions tend to fail together. QCV favors checks that separate competing answers after accounting for these shared errors.</p>
+            <h3>Decode the answers together</h3>
+            <p>The model scores each answer using the same image encoding. QCV finds the closest feasible combination and returns its answer to the original question.</p>
+          </div>
+        </div>
+        <details class="fold" id="abstract">
+          <summary>Abstract and overview figure</summary>
+          <div class="paired">
+            <div><p>
               Reliable multimodal reasoning is increasingly important for understanding images, charts, and videos, yet inference-time scaling often repeats the same question and preserves shared perceptual errors. We seek to turn a fixed test-time budget into complementary visual evidence that can revise, rather than merely resample, a target answer.
             </p>
             <p>
               We introduce <strong>Question-Code Verification (QCV)</strong>, which compiles relation-linked auxiliary questions as redundant measurements of a shared scene state. QCV selects complementary measurements in a covariance-whitened geometry and jointly projects calibrated distributions from a frozen vision-language model onto semantically feasible answer codes, requiring neither a learned verifier nor instance-level annotations at test time.
             </p>
             <p>
-              Across three frozen vision-language models on CLEVR, GQA, ChartQA, and AGQA-Decomp, QCV improves default-backbone macro accuracy by <strong>4.5 points</strong> over target-only decoding and <strong>2.5 points</strong> over the strongest matched-budget non-QCV baseline.
-            </p>
-            <div class="contrib-chips">
-              <div class="contrib-item">
-                <span class="contrib-num">01</span>
-                <span><strong>Bottleneck Identified:</strong> Correlated visual failure&mdash;not raw sample count&mdash;limits multimodal test-time scaling.</span>
-              </div>
-              <div class="contrib-item">
-                <span class="contrib-num">02</span>
-                <span><strong>Coding-Theoretic Decoding:</strong> Acquires &amp; projects complementary question codes with a frozen VLM and zero verifier training.</span>
-              </div>
-              <div class="contrib-item">
-                <span class="contrib-num">03</span>
-                <span><strong>Geometric Margin Boundary:</strong> Establishes $\kappa = 2\|W\varepsilon\|_2 / d_{\mathrm{tar}} &lt; 1$ and validates it on 9,600 diagnostic examples.</span>
-              </div>
-            </div>
+              Across three frozen vision-language models on CLEVR, GQA, ChartQA, and AGQA-Decomp, QCV improves default-backbone macro accuracy by <strong>4.5 points</strong> over target-only decoding and <strong>2.5 points</strong> over the strongest matched-budget non-QCV baseline. It corrects 27.3% of initially wrong answers while changing 3.6% of initially correct answers. These results establish a testable link between target-class separation, residual uncertainty, and correction success, and suggest that structured question acquisition can make fixed-budget multimodal inference more reliable.
+            </p></div>
+            <figure>
+              <a href="assets/fig1.png" data-figure="Evidence quality and gains in accuracy across four models and four datasets." aria-label="Enlarge Figure 1">
+                <img src="assets/fig1.png" loading="lazy" width="1050" height="1033" alt="Evidence quality and gains in accuracy across four models and four datasets.">
+                <svg class="icon i-zoom" aria-hidden="true"><use href="#zoom"/></svg>
+              </a>
+              <figcaption><strong>Figure 1.</strong> Accuracy improved by 3.6 to 5.4 percentage points over target-only decoding.</figcaption>
+            </figure>
           </div>
-        </div>
+        </details>
+        <details class="fold">
+          <summary>Equations and recovery condition</summary>
+          <div class="math">
+            <h3>Feasible codes</h3>
+            <p>The codebook contains only tuples that satisfy all constraints. The first answer determines the target class.</p>
+            <div class="equation" tabindex="0"><span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi mathvariant="script">C</mi><mover accent="true"><mi>Q</mi><mo>ˉ</mo></mover></msub><mo>=</mo><mo fence="false" stretchy="true" minsize="1.8em" maxsize="1.8em">{</mo><mtext> </mtext><msub><mi>c</mi><mover accent="true"><mi>Q</mi><mo>ˉ</mo></mover></msub><mo stretchy="false">(</mo><mi mathvariant="bold">a</mi><mo stretchy="false">)</mo><mo>:</mo><mi mathvariant="bold">a</mi><mo>∈</mo><munder><mo>∏</mo><mrow><msub><mi>q</mi><mi>k</mi></msub><mo>∈</mo><mover accent="true"><mi>Q</mi><mo>ˉ</mo></mover></mrow></munder><msub><mi mathvariant="script">Y</mi><msub><mi>τ</mi><mi>k</mi></msub></msub><mo separator="true">,</mo><mtext>  </mtext><msub><mi>g</mi><mi>r</mi></msub><mo stretchy="false">(</mo><mi mathvariant="bold">a</mi><mo stretchy="false">)</mo><mo>=</mo><mn>1</mn><mtext>  </mtext><mi mathvariant="normal">∀</mi><mi>r</mi><mtext> </mtext><mo fence="false" stretchy="true" minsize="1.8em" maxsize="1.8em">}</mo></mrow><annotation encoding="application/x-tex">\mathcal{C}_{\bar{Q}} = \Big\{\, c_{\bar{Q}}(\mathbf{a}) : \mathbf{a} \in \prod_{q_k \in \bar{Q}} \mathcal{Y}_{\tau_k},\; g_r(\mathbf{a}) = 1\;\forall r \,\Big\}</annotation></semantics></math></span></div>
+            <div class="equation" tabindex="0"><span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi mathvariant="script">C</mi><mover accent="true"><mi>Q</mi><mo>ˉ</mo></mover></msub><mo stretchy="false">(</mo><mi>y</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">{</mo><mi>c</mi><mo>∈</mo><msub><mi mathvariant="script">C</mi><mover accent="true"><mi>Q</mi><mo>ˉ</mo></mover></msub><mo>:</mo><msub><mi>a</mi><mn>0</mn></msub><mo>=</mo><mi>y</mi><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">\mathcal{C}_{\bar{Q}}(y) = \{c \in \mathcal{C}_{\bar{Q}} : a_0 = y\}</annotation></semantics></math></span></div>
+            <h3>Calibrated scores</h3>
+            <p>With one cached visual encoding, the frozen model scores the candidate answers for each question. A temperature fitted on a separate calibration split converts scores into probabilities.</p>
+            <div class="equation" tabindex="0"><span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi mathvariant="normal">ℓ</mi><mi>k</mi></msub><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mn>1</mn><mrow><mi>L</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>L</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo></mrow></munderover><mi>log</mi><mo>⁡</mo><msub><mi>p</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><msub><mi>a</mi><mi>t</mi></msub><mo>∣</mo><mi>I</mi><mo separator="true">,</mo><msub><mi>q</mi><mi>k</mi></msub><mo separator="true">,</mo><msub><mi>a</mi><mrow><mo>&lt;</mo><mi>t</mi></mrow></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\ell_k(a) = \frac{1}{L(a)} \sum_{t=1}^{L(a)} \log p_\theta(a_t \mid I, q_k, a_{&lt;t})</annotation></semantics></math></span></div>
+            <div class="equation" tabindex="0"><span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>p</mi><mi>k</mi></msub><mo stretchy="false">[</mo><mi>a</mi><mo stretchy="false">]</mo><mo>=</mo><mfrac><mrow><mi>exp</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi mathvariant="normal">ℓ</mi><mi>k</mi></msub><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><msub><mi>T</mi><msub><mi>τ</mi><mi>k</mi></msub></msub><mo stretchy="false">)</mo></mrow><mrow><munder><mo>∑</mo><mrow><mi>b</mi><mo>∈</mo><msub><mi mathvariant="script">Y</mi><msub><mi>τ</mi><mi>k</mi></msub></msub></mrow></munder><mi>exp</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi mathvariant="normal">ℓ</mi><mi>k</mi></msub><mo stretchy="false">(</mo><mi>b</mi><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><msub><mi>T</mi><msub><mi>τ</mi><mi>k</mi></msub></msub><mo stretchy="false">)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">p_k[a] = \frac{\exp(\ell_k(a)/T_{\tau_k})}{\sum_{b \in \mathcal{Y}_{\tau_k}} \exp(\ell_k(b)/T_{\tau_k})}</annotation></semantics></math></span></div>
+            <h3>Question selection</h3>
+            <p>A whitening transform W accounts for covariance between errors. The selection rule seeks to maximize the smallest distance between codewords from different target classes.</p>
+            <div class="equation" tabindex="0"><span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>d</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi></mrow></msub><mo stretchy="false">(</mo><mover accent="true"><mi>Q</mi><mo>ˉ</mo></mover><mo stretchy="false">)</mo><mo>=</mo><munder><mrow><mi>min</mi><mo>⁡</mo></mrow><mrow><mi>y</mi><mo mathvariant="normal">≠</mo><msup><mi>y</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup></mrow></munder><munder><mrow><mi>min</mi><mo>⁡</mo></mrow><mstyle scriptlevel="1"><mtable rowspacing="0.1em" columnalign="center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="1" displaystyle="false"><mrow><mi>c</mi><mo>∈</mo><msub><mi mathvariant="script">C</mi><mover accent="true"><mi>Q</mi><mo>ˉ</mo></mover></msub><mo stretchy="false">(</mo><mi>y</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="1" displaystyle="false"><mrow><msup><mi>c</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo>∈</mo><msub><mi mathvariant="script">C</mi><mover accent="true"><mi>Q</mi><mo>ˉ</mo></mover></msub><mo stretchy="false">(</mo><msup><mi>y</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr></mtable></mstyle></munder><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">∥</mo><msub><mi>W</mi><mover accent="true"><mi>Q</mi><mo>ˉ</mo></mover></msub><mo stretchy="false">(</mo><mi>c</mi><mo>−</mo><msup><mi>c</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo stretchy="false">)</mo><msub><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">∥</mo><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">d_{\mathrm{tar}}(\bar{Q}) = \min_{y \neq y&#x27;} \min_{\substack{c \in \mathcal{C}_{\bar{Q}}(y) \\ c&#x27; \in \mathcal{C}_{\bar{Q}}(y&#x27;)}} \big\| W_{\bar{Q}}(c - c&#x27;) \big\|_2</annotation></semantics></math></span></div>
+            <div class="equation" tabindex="0"><span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><munder><mrow><mi>max</mi><mo>⁡</mo></mrow><mstyle scriptlevel="1"><mtable rowspacing="0.1em" columnalign="center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="1" displaystyle="false"><mrow><mi>Q</mi><mo>⊆</mo><mi mathvariant="script">P</mi><mo stretchy="false">(</mo><mi>u</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="1" displaystyle="false"><mrow><mi mathvariant="normal">∣</mi><mi>Q</mi><mi mathvariant="normal">∣</mi><mo>=</mo><mi>B</mi><mo>−</mo><mn>1</mn></mrow></mstyle></mtd></mtr></mtable></mstyle></munder><msub><mi>d</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi></mrow></msub><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><mo stretchy="false">{</mo><msub><mi>q</mi><mn>0</mn></msub><mo stretchy="false">}</mo><mo>∪</mo><mi>Q</mi><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo></mrow><annotation encoding="application/x-tex">\max_{\substack{Q \subseteq \mathcal{P}(u) \\ |Q| = B-1}} d_{\mathrm{tar}}\big(\{q_0\} \cup Q\big)</annotation></semantics></math></span></div>
+            <h3>Projection and recovery</h3>
+            <p>QCV selects the target class with the lowest projection energy. If the whitened error is less than half the minimum target separation, recovery is guaranteed. Outside this margin, the prediction can still be correct.</p>
+            <div class="equation" tabindex="0"><span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mover accent="true"><mi>y</mi><mo>^</mo></mover><mn>0</mn></msub><mo>=</mo><mi>arg</mi><mo>⁡</mo><munder><mrow><mi>min</mi><mo>⁡</mo></mrow><mrow><mi>y</mi><mo>∈</mo><msub><mi mathvariant="script">Y</mi><msub><mi>τ</mi><mn>0</mn></msub></msub></mrow></munder><munder><mrow><mi>min</mi><mo>⁡</mo></mrow><mrow><mi>c</mi><mo>∈</mo><msub><mi mathvariant="script">C</mi><mover accent="true"><mi>Q</mi><mo>ˉ</mo></mover></msub><mo stretchy="false">(</mo><mi>y</mi><mo stretchy="false">)</mo></mrow></munder><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">∥</mo><msub><mi>W</mi><mover accent="true"><mi>Q</mi><mo>ˉ</mo></mover></msub><mo stretchy="false">(</mo><msub><mi>z</mi><mover accent="true"><mi>Q</mi><mo>ˉ</mo></mover></msub><mo>−</mo><mi>c</mi><mo stretchy="false">)</mo><msubsup><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">∥</mo><mn>2</mn><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">\hat{y}_0 = \arg\min_{y \in \mathcal{Y}_{\tau_0}} \min_{c \in \mathcal{C}_{\bar{Q}}(y)} \big\| W_{\bar{Q}}(z_{\bar{Q}} - c) \big\|_2^2</annotation></semantics></math></span></div>
+            <div class="equation" tabindex="0"><span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">∥</mi><msub><mi>W</mi><mover accent="true"><mi>Q</mi><mo>ˉ</mo></mover></msub><mi>ε</mi><msub><mi mathvariant="normal">∥</mi><mn>2</mn></msub><mo>&lt;</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msub><mi>d</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi></mrow></msub><mo stretchy="false">(</mo><mover accent="true"><mi>Q</mi><mo>ˉ</mo></mover><mo stretchy="false">)</mo><mtext>  </mtext><mo>⟹</mo><mtext>  </mtext><msub><mover accent="true"><mi>y</mi><mo>^</mo></mover><mn>0</mn></msub><mo>=</mo><msup><mi>y</mi><mo>⋆</mo></msup></mrow><annotation encoding="application/x-tex">\|W_{\bar{Q}}\varepsilon\|_2 &lt; \frac{1}{2} d_{\mathrm{tar}}(\bar{Q}) \implies \hat{y}_0 = y^\star</annotation></semantics></math></span></div>
+          </div>
+        </details>
       </div>
     </section>
-
-    <!-- Distill-Style Interactive 2D Projection Lab -->
-    <section id="demo">
+    <section id="demo" class="section" aria-labelledby="demo-title">
       <div class="container">
-        <div class="section-header" data-reveal>
-          <div class="section-kicker">Interactive Lab</div>
-          <h2 class="section-title">Live 2D Mahalanobis Projection Playground</h2>
-          <p class="section-lead">
-            Experiment with the Figure 3 counting-difference scene (true state: <strong>5 bicycles</strong>, <strong>2 motorcycles</strong> &rarr; $d^\star = 3$). Watch how the VLM observation vector $\mathbf{z}$ moves relative to the <strong>$\kappa = 1$ margin circle</strong> and snaps onto the nearest feasible codeword.
-          </p>
+        <div class="section-heading">
+          <div>
+            <h2 id="demo-title">Can a second question change the answer?</h2>
+            <p>There are five bicycles and two motorcycles. How many more bicycles are there? Adjust the model’s confidence and compare two ways of answering in this simplified example.</p>
+          </div>
         </div>
-
-        <div class="lab-shell" data-reveal>
-          <div class="lab-topbar">
-            <div class="lab-presets">
-              <span class="preset-lbl">Presets:</span>
-              <button type="button" class="preset-btn active" data-preset="corrected">QCV Correction (&kappa; &lt; 1)</button>
-              <button type="button" class="preset-btn" data-preset="sc-trap">Self-Consistency Trap</button>
-              <button type="button" class="preset-btn" data-preset="boundary">Stress Margin (&kappa; &ge; 1)</button>
+        <div class="lab" id="qcv-lab" hidden>
+          <div class="lab-toolbar">
+            <div class="lab-modes" role="group" aria-label="Answering method">
+              <button type="button" data-mode="qcv" aria-pressed="true">QCV projection</button>
+              <button type="button" data-mode="sc" aria-pressed="false">Self-consistency</button>
             </div>
-            <div class="mode-switch" role="tablist" aria-label="Decoding strategy">
-              <button class="mode-btn" id="btn-mode-sc" type="button">Self-Consistency</button>
-              <button class="mode-btn active qcv-mode" id="btn-mode-qcv" type="button">QCV Projection</button>
-            </div>
-          </div>
-
-          <div class="sim-controls">
-            <div class="ctrl-group">
-              <label for="slider-bias"><span>Initial Target Error Bias ($d=2$)</span><span class="val" id="val-bias">68%</span></label>
-              <input id="slider-bias" type="range" min="35" max="85" value="68" />
-              <div class="ctrl-hint">Mistaken initial probability on target question $q_0$</div>
-            </div>
-            <div class="ctrl-group">
-              <label for="slider-aux"><span>Auxiliary Probe Reliability ($A_1, A_2$)</span><span class="val" id="val-aux">82%</span></label>
-              <input id="slider-aux" type="range" min="35" max="92" value="82" />
-              <div class="ctrl-hint">Accuracy of independent count checks ($b=5$, $m=2$)</div>
-            </div>
-            <div class="ctrl-group">
-              <label for="slider-budget"><span>Call Budget ($B$)</span><span class="val" id="val-budget">B = 5</span></label>
-              <input id="slider-budget" type="range" min="3" max="9" step="2" value="5" />
-              <div class="ctrl-hint">Expands minimum separation $d_{\mathrm{tar}}$ and $B_{\mathrm{eff}}$</div>
+            <div class="lab-presets" role="group" aria-label="Example settings">
+              <span>Try</span>
+              <button type="button" data-preset="0">Correction</button>
+              <button type="button" data-preset="1">Weak check</button>
+              <button type="button" data-preset="2">Tie</button>
             </div>
           </div>
-
-          <div class="lab-grid">
-            <!-- Left: Calibrated Distributions + Stats -->
-            <div class="lab-pane">
-              <div class="lab-pane-head">
-                <h4 id="left-pane-title">Frozen VLM Calibrated Measurements</h4>
-                <span class="role-tag">d = b &minus; m</span>
+          <div class="lab-body">
+            <div class="lab-inputs">
+              <p><strong>Toy example.</strong> We fix the motorcycle count at two and allow either four or five bicycles.</p>
+              <div class="lab-control">
+                <label for="lab-direct">Chance of answering “3 more”</label>
+                <output for="lab-direct"></output>
+                <input type="range" id="lab-direct" min="0" max="100" value="32">
               </div>
-              <div id="sim-distributions"></div>
-              <div class="sim-stats-row">
-                <div class="mini-stat">
-                  <div class="k">Error $\bar{\rho}_B$</div>
-                  <div class="v" id="stat-rho">0.13</div>
-                </div>
-                <div class="mini-stat">
-                  <div class="k">Eff. $B_{\mathrm{eff}}$</div>
-                  <div class="v" id="stat-beff">4.56</div>
-                </div>
-                <div class="mini-stat">
-                  <div class="k">Margin $\kappa$</div>
-                  <div class="v" id="stat-kappa">0.68</div>
-                </div>
-                <div class="mini-stat">
-                  <div class="k">Output $\hat{y}_0$</div>
-                  <div class="v" id="stat-yhat">3</div>
-                </div>
+              <div class="lab-control">
+                <label for="lab-count">Chance of counting five bicycles</label>
+                <output for="lab-count"></output>
+                <input type="range" id="lab-count" min="0" max="100" value="84">
               </div>
-            </div>
-
-            <!-- Right: Live 2D Whitened Answer Space SVG + Codebook Table -->
-            <div class="lab-pane">
-              <div class="lab-pane-head">
-                <h4 id="right-pane-title">Whitened Answer Space &amp; Mahalanobis Projection</h4>
-                <span class="role-tag" id="right-tag">Eq. (6)&ndash;(8)</span>
+              <div class="lab-control" hidden>
+                <label for="lab-calls">Number of votes</label>
+                <output for="lab-calls"></output>
+                <input type="range" id="lab-calls" min="3" max="9" step="2" value="5">
               </div>
-
-              <div class="proj-svg-wrap">
-                <svg id="proj-svg" viewBox="0 0 540 235" width="100%" role="img" aria-label="Live 2D whitened answer space projection"></svg>
-              </div>
-
-              <table class="code-table">
+              <table class="lab-scores" aria-label="Candidate answers">
                 <thead>
-                  <tr>
-                    <th>Codeword $(d, b, m)$</th>
-                    <th>Constraint</th>
-                    <th id="score-col-hdr">Energy $\mathcal{E}$ &darr;</th>
-                  </tr>
-                </thead>
-                <tbody id="sim-codebook-rows"></tbody>
-              </table>
-              <div id="sim-verdict" class="verdict-banner ok"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Method Architecture & Equations -->
-    <section id="method">
-      <div class="container">
-        <div class="section-header" data-reveal>
-          <div class="section-kicker">Architecture &amp; Theory</div>
-          <h2 class="section-title">Question-Code Verification (QCV) Pipeline</h2>
-          <p class="section-lead">
-            From a single image $I$ and target question $q_0$, QCV deterministically compiles constraint-linked checks, whitens residual covariance, reuses one cached visual encoding across $B$ passes, and projects onto feasible codes.
-          </p>
-        </div>
-
-        <div class="figure-card" data-reveal>
-          <div class="figure-img-wrap">
-            <img src="assets/fig3.png" alt="Figure 3: QCV pipeline on a counting-difference example" data-zoom />
-            <span class="zoom-hint">Click to expand</span>
-          </div>
-          <div class="figure-caption">
-            <strong>Figure 3: QCV system architecture on a counting-difference example.</strong> The typed compiler derives constraint-linked auxiliary questions purely from $q_0$ (never seeing the image or test annotations). Offline calibration estimates a shared residual covariance matrix; QCV selects the fixed-budget subset maximizing minimum whitened separation, scores complete answer distributions with the frozen VLM, and projects onto the feasible codebook to return $\hat{y}_0 = 3$.
-          </div>
-        </div>
-
-        <div class="method-grid">
-          <div class="method-card" data-reveal>
-            <span class="step-pill">01 &middot; Compilation</span>
-            <h3>Typed Questions &amp; Feasible Codes</h3>
-            <p>
-              A task grammar maps $q_0$ to an auxiliary pool $\mathcal{P}(u)$ with canonical roles $\tau_k$, finite answer alphabets $\mathcal{Y}_{\tau_k}$, and executable Boolean constraints $g_r$, defining the feasible codebook:
-            </p>
-            <div class="eq-box">
-              $$\mathcal{C}_{\bar{Q}} = \Big\{\, c_{\bar{Q}}(\mathbf{a}) : \mathbf{a} \in \prod_{q_k \in \bar{Q}} \mathcal{Y}_{\tau_k},\; g_r(\mathbf{a}) = 1\;\forall r \,\Big\}, \quad \mathcal{C}_{\bar{Q}}(y) = \{c \in \mathcal{C}_{\bar{Q}} : a_0 = y\}$$
-            </div>
-          </div>
-
-          <div class="method-card" data-reveal>
-            <span class="step-pill">02 &middot; Calibration</span>
-            <h3>Role-Aligned Probabilistic Measurements</h3>
-            <p>
-              Each role $\tau$ fixes an answer order and frozen temperature $T_\tau$ fitted on a calibration split. The visual encoding of $I$ is computed <em>once</em> and reused across all $B$ batched full-alphabet passes:
-            </p>
-            <div class="eq-box">
-              $$\ell_k(a) = \frac{1}{L(a)} \sum_{t=1}^{L(a)} \log p_\theta(a_t \mid I, q_k, a_{&lt;t}), \quad p_k[a] = \frac{\exp(\ell_k(a)/T_{\tau_k})}{\sum_{b \in \mathcal{Y}_{\tau_k}} \exp(\ell_k(b)/T_{\tau_k})}$$
-            </div>
-          </div>
-
-          <div class="method-card" data-reveal>
-            <span class="step-pill warm">03 &middot; Selection</span>
-            <h3>Covariance-Whitened Question Design</h3>
-            <p>
-              Using Ledoit&ndash;Wolf shrinkage $\tilde{\Sigma}_{\bar{Q}} = (1-\alpha_{\bar{Q}})S_{\bar{Q}} + \alpha_{\bar{Q}}\mu_{\bar{Q}}I$ and $W_{\bar{Q}} = \tilde{\Sigma}_{\bar{Q}}^{-1/2}$, QCV greedily selects $B-1$ auxiliaries maximizing minimum target-class separation:
-            </p>
-            <div class="eq-box">
-              $$d_{\mathrm{tar}}(\bar{Q}) = \min_{y \neq y'} \min_{\substack{c \in \mathcal{C}_{\bar{Q}}(y) \\ c' \in \mathcal{C}_{\bar{Q}}(y')}} \big\| W_{\bar{Q}}(c - c') \big\|_2, \qquad \max_{\substack{Q \subseteq \mathcal{P}(u) \\ |Q| = B-1}} d_{\mathrm{tar}}\big(\{q_0\} \cup Q\big)$$
-            </div>
-          </div>
-
-          <div class="method-card" data-reveal>
-            <span class="step-pill warm">04 &middot; Decoding &amp; Condition</span>
-            <h3>Mahalanobis Projection &amp; Margin Guarantee</h3>
-            <p>
-              In the same whitened geometry, QCV minimizes projection energy over feasible codewords. Whenever whitened residual noise stays below half the minimum separation ($\kappa = 2\|W_{\bar{Q}}\varepsilon\|_2 / d_{\mathrm{tar}} &lt; 1$), recovery is exact:
-            </p>
-            <div class="eq-box">
-              $$\hat{y}_0 = \arg\min_{y \in \mathcal{Y}_{\tau_0}} \min_{c \in \mathcal{C}_{\bar{Q}}(y)} \big\| W_{\bar{Q}}(z_{\bar{Q}} - c) \big\|_2^2, \qquad \|W_{\bar{Q}}\varepsilon\|_2 &lt; \frac{1}{2} d_{\mathrm{tar}}(\bar{Q}) \implies \hat{y}_0 = y^\star$$
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Experiments & Benchmarks -->
-    <section id="results">
-      <div class="container">
-        <div class="section-header" data-reveal>
-          <div class="section-kicker">Benchmarks &amp; Geometry</div>
-          <h2 class="section-title">Strict FLOP-Matched Evaluation</h2>
-          <p class="section-lead">
-            Evaluated across four compositional reasoning benchmarks (<strong>CLEVR</strong>, <strong>GQA Balanced</strong>, <strong>ChartQA</strong>, <strong>AGQA-Decomp</strong>) and three frozen VLM families (<strong>Qwen2.5-VL</strong>, <strong>LLaVA-OneVision</strong>, <strong>InternVL3</strong>).
-          </p>
-        </div>
-
-        <div class="tabs-wrap" data-reveal>
-          <div class="tabs-bar" role="tablist">
-            <button class="tab-btn active" data-tab="tab-main" type="button">Main Benchmarks (Table 1)</button>
-            <button class="tab-btn" data-tab="tab-eff" type="button">Compute &amp; Latency (Table 2)</button>
-            <button class="tab-btn" data-tab="tab-geom" type="button">Failure Geometry (Table 3 &amp; Fig. 2)</button>
-            <button class="tab-btn" data-tab="tab-scale" type="button">Margin $\kappa$ &amp; Scaling (Figs. 4&ndash;5)</button>
-          </div>
-        </div>
-
-        <!-- Tab 1: Table 1 -->
-        <div class="tab-panel active" id="tab-main">
-          <div class="table-wrap">
-            <table class="paper-table">
-              <thead>
-                <tr>
-                  <th>Method</th>
-                  <th>VLM / LLM Backbone</th>
-                  <th>CLEVR</th>
-                  <th>GQA</th>
-                  <th>ChartQA</th>
-                  <th>AGQA-Decomp</th>
-                  <th>Macro Avg.</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr class="group-row"><td colspan="7">Strict frozen-backbone comparison (matched forward FLOPs, B = 5)</td></tr>
-                <tr><td>Target-only</td><td>Qwen2.5-VL-7B / Qwen2.5-7B</td><td>88.8</td><td>68.0</td><td>83.7</td><td>54.9</td><td>73.9</td></tr>
-                <tr><td>Repeated target</td><td>Qwen2.5-VL-7B / Qwen2.5-7B</td><td>89.1</td><td>68.2</td><td>84.0</td><td>55.3</td><td>74.2</td></tr>
-                <tr><td>Self-Consistency (Wang et al. 2023)</td><td>Qwen2.5-VL-7B / Qwen2.5-7B</td><td>89.6</td><td>68.7</td><td>84.5</td><td>56.4</td><td>74.8</td></tr>
-                <tr><td>Least-to-Most (Zhou et al. 2023)</td><td>Qwen2.5-VL-7B / Qwen2.5-7B</td><td>89.9</td><td>69.2</td><td>84.7</td><td>56.2</td><td>75.0</td></tr>
-                <tr><td>Best-of-$N$ (Lin et al. 2025)</td><td>Qwen2.5-VL-7B / Qwen2.5-7B</td><td>90.1</td><td>69.3</td><td>85.0</td><td>57.2</td><td>75.4</td></tr>
-                <tr><td>Visual question decomposition (Zhang et al. 2024)</td><td>Qwen2.5-VL-7B / Qwen2.5-7B</td><td>90.2</td><td>69.5</td><td>85.1</td><td>57.1</td><td>75.5</td></tr>
-                <tr><td>Beam Search (Lin et al. 2025)</td><td>Qwen2.5-VL-7B / Qwen2.5-7B</td><td>90.4</td><td>69.6</td><td>85.2</td><td>57.1</td><td>75.6</td></tr>
-                <tr><td>MCTS (Lin et al. 2025)</td><td>Qwen2.5-VL-7B / Qwen2.5-7B</td><td>90.6</td><td>69.8</td><td>85.5</td><td>57.3</td><td>75.8</td></tr>
-                <tr><td>Implication projection (Tascon-Morales et al. 2023)</td><td>Qwen2.5-VL-7B / Qwen2.5-7B</td><td>90.8</td><td>69.9</td><td>85.7</td><td>57.2</td><td>75.9</td></tr>
-
-                <tr class="group-row"><td colspan="7">QCV selection and decoding controls</td></tr>
-                <tr><td>Fixed related probes</td><td>Qwen2.5-VL-7B / Qwen2.5-7B</td><td>91.3</td><td>70.6</td><td>86.3</td><td>58.1</td><td>76.6</td></tr>
-                <tr><td>Random-QCV</td><td>Qwen2.5-VL-7B / Qwen2.5-7B</td><td>91.1</td><td>70.4</td><td>86.1</td><td>58.7</td><td>76.6</td></tr>
-                <tr><td>Reliability-QCV</td><td>Qwen2.5-VL-7B / Qwen2.5-7B</td><td>91.6</td><td>70.9</td><td>86.5</td><td>58.9</td><td>77.0</td></tr>
-                <tr><td>Diagonal-QCV</td><td>Qwen2.5-VL-7B / Qwen2.5-7B</td><td>92.4</td><td>71.8</td><td>87.0</td><td>58.8</td><td>77.5</td></tr>
-                <tr class="highlight-row"><td>QCV (ours)</td><td>Qwen2.5-VL-7B / Qwen2.5-7B</td><td>93.5</td><td>72.7</td><td>87.6</td><td>59.7</td><td>78.4 <span class="delta-chip">+4.5</span></td></tr>
-
-                <tr class="group-row"><td colspan="7">Transfer across VLM families</td></tr>
-                <tr><td>Target-only</td><td>LLaVA-OneVision-7B / Qwen2-7B</td><td>86.9</td><td>65.5</td><td>79.9</td><td>53.2</td><td>71.4</td></tr>
-                <tr class="highlight-row"><td>QCV (ours)</td><td>LLaVA-OneVision-7B / Qwen2-7B</td><td>91.9</td><td>70.5</td><td>84.8</td><td>58.1</td><td>76.3 <span class="delta-chip">+4.9</span></td></tr>
-                <tr><td>Target-only</td><td>InternVL3-8B / Qwen2.5-7B</td><td>89.5</td><td>69.4</td><td>84.9</td><td>55.8</td><td>74.9</td></tr>
-                <tr class="highlight-row"><td>QCV (ours)</td><td>InternVL3-8B / Qwen2.5-7B</td><td>94.3</td><td>73.9</td><td>88.5</td><td>61.2</td><td>79.5 <span class="delta-chip">+4.6</span></td></tr>
-              </tbody>
-            </table>
-          </div>
-          <div class="takeaway-card">
-            <strong>Q1 Takeaway:</strong> QCV reaches <strong>78.4%</strong> on Qwen2.5-VL-7B (+4.5 pp over target-only, +2.5 pp over the strongest non-QCV baseline). Gains hold on every benchmark (+3.9 pp on ChartQA to +4.8 pp on AGQA-Decomp) and transfer seamlessly to LLaVA-OneVision (+4.9 pp) and InternVL3 (+4.6 pp).
-          </div>
-        </div>
-
-        <!-- Tab 2: Compute & Latency -->
-        <div class="tab-panel" id="tab-eff">
-          <div class="eff-grid">
-            <div class="table-wrap">
-              <table class="paper-table" style="min-width: 100%;">
-                <thead>
-                  <tr>
-                    <th>Method (Qwen2.5-VL-7B, B = 5)</th>
-                    <th>FLOPs ($10^{12}$) &darr;</th>
-                    <th>Latency (s) &darr;</th>
-                    <th>Macro Acc. &uarr;</th>
-                  </tr>
+                  <tr><th scope="col">Answer</th><th scope="col">Bicycles</th><th scope="col" id="lab-metric">Squared distance ↓</th></tr>
                 </thead>
                 <tbody>
-                  <tr><td>Self-Consistency</td><td>18.6</td><td>1.54</td><td>74.8%</td></tr>
-                  <tr><td>Best-of-$N$</td><td>18.7</td><td>1.67</td><td>75.4%</td></tr>
-                  <tr><td>MCTS (compute-matched)</td><td>18.8</td><td>1.69</td><td>75.8%</td></tr>
-                  <tr class="highlight-row">
-                    <td>QCV (ours)</td>
-                    <td>18.9 <span style="font-size:11.5px;color:var(--muted);">(+0.1)</span></td>
-                    <td>1.12 <span class="delta-chip">&minus;33.7%</span></td>
-                    <td>78.4% <span class="delta-chip">+2.6</span></td>
-                  </tr>
-                  <tr>
-                    <td style="color:var(--muted);"><em>Nominal MCTS (unmatched)</em></td>
-                    <td style="color:var(--muted);"><em>5.4&times; more</em></td>
-                    <td style="color:var(--muted);"><em>10.6&times; slower</em></td>
-                    <td style="color:var(--muted);"><em>76.8%</em></td>
-                  </tr>
+                  <tr><th scope="row">2 more</th><td>4</td><td></td></tr>
+                  <tr><th scope="row">3 more</th><td>5</td><td></td></tr>
                 </tbody>
               </table>
-              <div style="padding: 16px 18px; font-size: 13.5px; color: var(--muted);">
-                Measured per example on 1&times; NVIDIA A100 40GB. Caching the visual forward pass and scoring short candidate alphabets in batched calls eliminates sequential autoregressive search overhead.
+              <p id="lab-explainer"></p>
+            </div>
+            <div class="lab-figure">
+              <svg id="lab-chart" viewBox="0 0 350 295" role="img" aria-label="Answer projection"></svg>
+              <div class="lab-legend" aria-hidden="true">
+                <span class="lab-dot">Model</span>
+                <span class="lab-line"></span>
+                <span class="lab-dash"></span>
               </div>
             </div>
-
-            <div class="chart-card">
-              <h3>Accuracy vs. Median Latency (Matched FLOPs)</h3>
-              <p class="chart-sub">Upper-left dominates: higher accuracy at lower wall-clock latency</p>
-              <svg viewBox="0 0 460 250" width="100%" role="img" aria-label="Latency vs Accuracy Pareto chart">
-                <defs>
-                  <linearGradient id="paretoGlow" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stop-color="#f97316" />
-                    <stop offset="100%" stop-color="#22d3ee" />
-                  </linearGradient>
-                </defs>
-                <line x1="56" y1="26" x2="432" y2="26" stroke="currentColor" stroke-opacity="0.12" />
-                <line x1="56" y1="76" x2="432" y2="76" stroke="currentColor" stroke-opacity="0.12" />
-                <line x1="56" y1="126" x2="432" y2="126" stroke="currentColor" stroke-opacity="0.12" />
-                <line x1="56" y1="176" x2="432" y2="176" stroke="currentColor" stroke-opacity="0.12" />
-                <line x1="56" y1="20" x2="56" y2="205" stroke="currentColor" stroke-opacity="0.32" stroke-width="1.4" />
-                <line x1="56" y1="205" x2="435" y2="205" stroke="currentColor" stroke-opacity="0.32" stroke-width="1.4" />
-                <text x="48" y="30" text-anchor="end" font-size="11" fill="currentColor" opacity="0.65">79%</text>
-                <text x="48" y="80" text-anchor="end" font-size="11" fill="currentColor" opacity="0.65">77.5%</text>
-                <text x="48" y="130" text-anchor="end" font-size="11" fill="currentColor" opacity="0.65">76%</text>
-                <text x="48" y="180" text-anchor="end" font-size="11" fill="currentColor" opacity="0.65">74.5%</text>
-                <text x="76" y="222" text-anchor="middle" font-size="11" fill="currentColor" opacity="0.65">1.0s</text>
-                <text x="166" y="222" text-anchor="middle" font-size="11" fill="currentColor" opacity="0.65">1.2s</text>
-                <text x="256" y="222" text-anchor="middle" font-size="11" fill="currentColor" opacity="0.65">1.4s</text>
-                <text x="346" y="222" text-anchor="middle" font-size="11" fill="currentColor" opacity="0.65">1.6s</text>
-                <text x="424" y="222" text-anchor="middle" font-size="11" fill="currentColor" opacity="0.65">1.8s</text>
-                <text x="245" y="242" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor" opacity="0.72">Median Latency (seconds, lower is better)</text>
-
-                <line x1="382" y1="134" x2="142" y2="52" stroke="url(#paretoGlow)" stroke-width="2.4" stroke-dasharray="5,4" />
-                <rect x="206" y="60" width="128" height="38" rx="8" fill="var(--bg-code)" stroke="#f97316" stroke-width="1.2" />
-                <text x="270" y="76" text-anchor="middle" font-size="11" font-weight="700" fill="var(--warm-bright)">+2.6 pp accuracy</text>
-                <text x="270" y="91" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--teal-bright)">&minus;33.7% latency</text>
-
-                <circle cx="319" cy="166" r="6.5" fill="#94a3b8" />
-                <text x="319" y="187" text-anchor="middle" font-size="11" fill="currentColor" opacity="0.8">Self-Consistency (74.8%)</text>
-
-                <circle cx="377" cy="146" r="6.5" fill="#14b8a6" />
-                <text x="368" y="162" text-anchor="end" font-size="11" fill="currentColor" opacity="0.8">Best-of-N</text>
-
-                <circle cx="386" cy="133" r="7" fill="#3b82f6" />
-                <text x="386" y="120" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--accent-bright)">MCTS (75.8%)</text>
-
-                <circle cx="130" cy="46" r="16" fill="#f97316" fill-opacity="0.2" />
-                <circle cx="130" cy="46" r="9.5" fill="#f97316" stroke="#ffffff" stroke-width="2.2" />
-                <text x="150" y="41" text-anchor="start" font-size="12.5" font-weight="700" fill="var(--warm-bright)">QCV (ours)</text>
-                <text x="150" y="56" text-anchor="start" font-size="11" font-weight="600" fill="currentColor">1.12s &middot; 78.4%</text>
-              </svg>
-            </div>
           </div>
-          <div class="takeaway-card">
-            <strong>Q2 Takeaway:</strong> Extra search compute is not the source of QCV&rsquo;s gain: it beats FLOP-matched MCTS by <strong>+2.6 pp</strong> while cutting median latency by <strong>33.7%</strong>, and outperforms even unmatched nominal MCTS (76.8%) at <strong>5.4&times;</strong> fewer FLOPs and <strong>10.6&times;</strong> lower latency.
+          <div class="lab-verdict" role="status" aria-atomic="true">
+            <strong id="lab-result"></strong>
+            <span id="lab-reason"></span>
           </div>
         </div>
-
-        <!-- Tab 3: Failure Geometry -->
-        <div class="tab-panel" id="tab-geom">
-          <div class="table-wrap" style="margin-bottom: 22px;">
-            <table class="paper-table">
-              <thead>
-                <tr>
-                  <th>Method (Qwen2.5-VL-7B, B = 5)</th>
-                  <th>$\mathrm{Acc}_{\mathrm{all}}$ &uarr;</th>
-                  <th>Cov. &uarr;</th>
-                  <th>$\mathrm{Acc}_{\mathrm{cov}}$ &uarr;</th>
-                  <th>Corr. &uarr;</th>
-                  <th>Corrupt. &darr;</th>
-                  <th>$\bar{\rho}_B$ &darr;</th>
-                  <th>$B_{\mathrm{eff}}$ &uarr;</th>
-                  <th>$S_B$ &uarr;</th>
-                  <th>Err. AUROC &uarr;</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr class="group-row"><td colspan="10">Frozen-backbone inference baselines</td></tr>
-                <tr><td>Repeated target</td><td>74.2</td><td>100.0</td><td>&ndash;</td><td>5.6</td><td>1.7</td><td>0.80</td><td>1.42</td><td>21.9</td><td>59.0</td></tr>
-                <tr><td>Self-Consistency</td><td>74.8</td><td>100.0</td><td>&ndash;</td><td>11.9</td><td>3.0</td><td>0.74</td><td>1.50</td><td>27.5</td><td>66.9</td></tr>
-                <tr><td>Best-of-$N$</td><td>75.4</td><td>100.0</td><td>&ndash;</td><td>16.8</td><td>3.9</td><td>0.71</td><td>1.55</td><td>30.2</td><td>69.6</td></tr>
-                <tr><td>MCTS</td><td>75.8</td><td>100.0</td><td>&ndash;</td><td>19.1</td><td>4.2</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>70.2</td></tr>
-                <tr><td>Visual question decomposition</td><td>75.5</td><td>100.0</td><td>&ndash;</td><td>17.7</td><td>4.2</td><td>0.28</td><td>3.01</td><td>56.9</td><td>72.5</td></tr>
-                <tr><td>Implication projection</td><td>75.9</td><td>100.0</td><td>&ndash;</td><td>16.2</td><td>3.1</td><td>0.23</td><td>3.39</td><td>60.8</td><td>74.9</td></tr>
-                <tr class="group-row"><td colspan="10">QCV selection and decoding controls</td></tr>
-                <tr><td>Fixed related probes</td><td>76.6</td><td>91.8</td><td>77.9</td><td>21.8</td><td>4.1</td><td>0.17</td><td>4.01</td><td>66.0</td><td>76.3</td></tr>
-                <tr><td>Random-QCV</td><td>76.6</td><td>92.2</td><td>77.9</td><td>21.2</td><td>3.9</td><td>0.19</td><td>3.78</td><td>64.9</td><td>77.2</td></tr>
-                <tr><td>Diagonal-QCV</td><td>77.5</td><td>89.7</td><td>79.4</td><td>24.4</td><td>3.8</td><td>0.15</td><td>4.27</td><td>69.5</td><td>82.0</td></tr>
-                <tr class="highlight-row"><td>QCV (ours)</td><td>78.4</td><td>89.7</td><td>80.3</td><td>27.3</td><td>3.6</td><td>0.13</td><td>4.56</td><td>72.7</td><td>85.7</td></tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="figure-card">
-            <div class="figure-img-wrap">
-              <img src="assets/fig2.png" alt="Figure 2: Failure geometry by dataset across test-time budgets" data-zoom />
-              <span class="zoom-hint">Click to expand</span>
-            </div>
-            <div class="figure-caption">
-              <strong>Figure 2: Failure geometry by dataset across test-time budgets.</strong> Repeated evaluations stay trapped in the high-correlation, low-survival bottom-right corner ($\bar{\rho}_B \approx 0.68$, $S_B \approx 0.22$, $B_{\mathrm{eff}} = 1.39$ at $B=9$), whereas relation-linked probes leap into the upper-left low-correlation regime ($0.046$, $0.671$, $B_{\mathrm{eff}} = 6.56$) across all 24 paired settings.
-            </div>
-          </div>
-
-          <div class="takeaway-card">
-            <strong>Q3 Takeaway:</strong> QCV improves accuracy by repairing failed target answers (<strong>27.3%</strong> vs. 11.9% for Self-Consistency) while rarely corrupting correct ones (<strong>3.6%</strong>). Beating <em>Diagonal-QCV</em> (+0.9 pp overall, +3.7 pp Error AUROC) proves that modeling cross-question residual covariance matters beyond constraints alone.
-          </div>
+        <noscript>With five bicycles and two motorcycles, the difference is three. Enable JavaScript to explore the two predictions.</noscript>
+      </div>
+    </section>
+    <section id="video" class="section" aria-labelledby="video-title">
+      <div class="container">
+        <div class="section-heading">
+          <div><h2 id="video-title">Video walkthrough</h2></div>
+          <a class="button" download="Questions-as-Codes.mp4" href="assets/qcv_demo.mp4"><svg class="icon i-down" aria-hidden="true"><use href="#down"/></svg>Download MP4</a>
         </div>
-
-        <!-- Tab 4: Margin & Scaling -->
-        <div class="tab-panel" id="tab-scale">
-          <div class="geom-grid">
-            <div class="figure-card">
-              <div class="figure-img-wrap">
-                <img src="assets/fig4.png" alt="Figure 4: Target separation and empirical correction geometry" data-zoom />
-                <span class="zoom-hint">Click to expand</span>
-              </div>
-              <div class="figure-caption">
-                <strong>Figure 4: Target separation &amp; correction geometry (9,600 examples).</strong> Correctness drops monotonically across $\kappa = 2\|W\varepsilon\|_2 / d_{\mathrm{tar}} = 1$: from <strong>94.0%</strong> ($\kappa &lt; 0.8$) to <strong>57.0%</strong> ($\kappa \ge 1.2$), while initial error correction falls from <strong>77.5%</strong> to <strong>28.6%</strong>.
-              </div>
-            </div>
-            <div>
-              <div class="figure-card" style="margin-bottom: 18px;">
-                <div class="figure-img-wrap">
-                  <img src="assets/fig5.png" alt="Figure 5: Failure-geometry phase portraits across test-time budgets" data-zoom />
-                  <span class="zoom-hint">Click to expand</span>
-                </div>
-                <div class="figure-caption">
-                  <strong>Figure 5: Failure-geometry phase portraits across budgets ($B = 3 \to 9$).</strong> QCV progresses smoothly upper-left: $\bar{\rho}_B: 0.063 \to 0.031$, $S_B: 0.703 \to 0.741$, $B_{\mathrm{eff}}: 2.66 \to 7.23$, and error correction rises from <strong>22.8% &rarr; 32.5%</strong>.
-                </div>
-              </div>
-              <div class="takeaway-card" style="margin-top: 0;">
-                <strong>Q4 Takeaway:</strong> Effective budget matters more than nominal budget. Across 480 configuration&ndash;method&ndash;budget cells, correction correlates negatively with $\bar{\rho}_B$ ($r_s = -0.673$) and positively with $S_B$ ($r_s = 0.765$) and $B_{\mathrm{eff}}$ ($r_s = 0.612$).
-              </div>
-            </div>
+        <div class="video-grid">
+          <video id="qcv-video" controls playsinline preload="none" poster="assets/video-poster.png" width="1600" height="900" aria-label="Questions as Codes narrated walkthrough">
+            <source src="assets/qcv_demo.mp4" type="video/mp4">
+            <track kind="captions" src="assets/qcv_demo.vtt" srclang="en" label="English">
+            <a href="assets/qcv_demo.mp4">Download video</a>
+          </video>
+          <div class="chapters" hidden>
+            <h3>Chapters</h3>
+            <button type="button" data-seek="0"><span>0:00</span>Overview</button>
+            <button type="button" data-seek="8.07"><span>0:08</span>Correlated errors</button>
+            <button type="button" data-seek="25.33"><span>0:25</span>QCV projection</button>
+            <button type="button" data-seek="45.08"><span>0:45</span>Accuracy and speed</button>
+            <p>1 min 08 s · English audio and captions</p>
           </div>
         </div>
       </div>
     </section>
-
-    <!-- BibTeX -->
-    <section id="citation">
+    <section id="citation" class="section" aria-labelledby="citation-title">
       <div class="container">
-        <div class="section-header" data-reveal>
-          <div class="section-kicker">Citation</div>
-          <h2 class="section-title">BibTeX</h2>
-          <p class="section-lead">If you find <strong>Questions as Codes (QCV)</strong> helpful in your research, please consider citing our AAAI 2027 paper:</p>
+        <div class="section-heading">
+          <div><h2 id="citation-title">Citation</h2></div>
+          <div class="actions">
+            <a class="button" href="assets/questions-as-codes.bib" download><svg class="icon i-down" aria-hidden="true"><use href="#down"/></svg>Download .bib</a>
+            <button class="button primary" type="button" id="copy-bib" hidden><svg class="icon i-copy" aria-hidden="true"><use href="#copy"/></svg><span>Copy BibTeX</span></button>
+          </div>
         </div>
-
-        <div class="bib-box" data-reveal>
-          <button id="copy-bib" class="copy-btn" type="button">Copy BibTeX</button>
-          <pre id="bibtex-code">@inproceedings{chen2027questions,
+        <pre id="bibtex" tabindex="0">@inproceedings{chen2027questions,
   title={Questions as Codes: Correcting Multimodal Reasoning at Test Time},
   author={Chen, Jianfeng and Zhang, Meimei and Shi, Shangqing and Zhang, Haoliang and Sun, Xiaoxuan and Zhang, Xander},
   booktitle={Proceedings of the AAAI Conference on Artificial Intelligence (AAAI)},
   year={2027}
 }</pre>
-        </div>
+        <div class="copy-status" role="status"></div>
       </div>
     </section>
   </main>
-
   <footer>
-    <div class="footer-links">
-      <a href="https://openreview.net/forum?id=9WyoiiXwzI" target="_blank" rel="noopener">OpenReview</a>
-      <a href="https://github.com/ColinChan1366/Questions-as-Codes" target="_blank" rel="noopener">GitHub Repository</a>
-      <a href="#top">Back to Top</a>
+    <div class="container">
+      <span>Questions as Codes · AAAI 2027</span>
+      <a href="https://openreview.net/forum?id=9WyoiiXwzI">OpenReview <svg class="icon i-ext" aria-hidden="true"><use href="#ext"/></svg></a>
+      <a href="https://github.com/ColinChan1366/Questions-as-Codes">Repository <svg class="icon i-ext" aria-hidden="true"><use href="#ext"/></svg></a>
+      <a href="#top">Back to top ↑</a>
     </div>
-    <div>Questions as Codes (QCV) &middot; AAAI 2027 Project Page</div>
   </footer>
-
-  <!-- Full-Screen Lightbox -->
-  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Zoomed figure view">
-    <img id="lightbox-img" src="" alt="" />
-  </div>
-
-  <script src="script.js?v=9"></script>
+  <dialog id="lightbox" aria-label="Enlarged figure">
+    <div class="zoom-tools">
+      <button class="icon-button" type="button" id="magnify" aria-label="Toggle full resolution" aria-pressed="false"><svg class="icon i-zoom" aria-hidden="true"><use href="#zoom"/></svg></button>
+      <button class="icon-button" type="button" id="dismiss" aria-label="Close figure" autofocus><svg class="icon i-close" aria-hidden="true"><use href="#close"/></svg></button>
+    </div>
+    <div class="zoom-frame" tabindex="0"><img alt=""></div>
+  </dialog>
 </body>
 </html>

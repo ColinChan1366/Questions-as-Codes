@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="380" viewBox="0 0 1080 380" role="img" aria-labelledby="title description">
+  <title id="title">How many more bicycles than motorcycles?</title>
+  <desc id="description">The initial answer is two. Two related questions give us five bicycles and two motorcycles. The corrected answer is five minus two, or three.</desc>
+  <defs>
+    <clipPath id="frame"><rect width="1080" height="380" rx="18"/></clipPath>
+    <radialGradient id="cyan">
+      <stop stop-color="#159fcc" stop-opacity=".22"/><stop offset="1" stop-color="#159fcc" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="violet">
+      <stop stop-color="#8254f7" stop-opacity=".26"/><stop offset="1" stop-color="#8254f7" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="spectrum" x2="0" y2="1">
+      <stop stop-color="#58dbff"/><stop offset="1" stop-color="#9d80ff"/>
+    </linearGradient>
+    <linearGradient id="paint" x2=".3" y2="1">
+      <stop stop-color="#e7daff"/><stop offset=".52" stop-color="#b096ff"/><stop offset="1" stop-color="#7254ff"/>
+    </linearGradient>
+    <linearGradient id="floor">
+      <stop stop-color="#7faae8" stop-opacity="0"/><stop offset=".5" stop-color="#7faae8" stop-opacity=".6"/><stop offset="1" stop-color="#7faae8" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="glow" x="-100%" y="-100%" width="300%" height="300%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path stroke="#9cb8ff" stroke-opacity=".052" fill="none" d="M24 0H0V24"/>
+    </pattern>
+    <g id="spark">
+      <path d="M0-7Q.8-.8 6 0Q.8.8 0 7Q-.8.8-6 0Q-.8-.8 0-7" fill="#a2dfff"/>
+    </g>
+    <g id="wheel">
+      <circle r="11.2" fill="#0c2035" stroke="#90eaff" stroke-width="2.4"/>
+      <path d="M-10 0H10M0-10V10M-7-7L7 7M-7 7L7-7" stroke="#67c9ff" stroke-width=".85" opacity=".5"/>
+      <circle r="2.3" fill="#c6f5ff"/>
+    </g>
+    <g id="bike" stroke-linecap="round" stroke-linejoin="round">
+      <use xlink:href="#wheel" x="13" y="32"/>
+      <use xlink:href="#wheel" x="52" y="32"/>
+      <path d="M13 32L24 14L46 12L30 32H13M30 32L22 8M52 32L43 5H50" fill="none" stroke="#38d4ff" stroke-width="2.8"/>
+      <path d="M17 7L25 7M48 5L52 4" stroke="#defbff" stroke-width="3.5"/>
+      <circle cx="30" cy="32" r="3.4" fill="#0b172d" stroke="#99ebff" stroke-width="1.5"/>
+      <path d="M30 32L33 37H36" stroke="#c8f6ff" stroke-width="1.6" fill="none"/>
+    </g>
+    <g id="tire">
+      <circle r="14.5" stroke="#baacff" stroke-width="1.7" fill="#0b112b"/>
+      <circle r="9.3" stroke="#8870ec" stroke-width="2.1" fill="#211e4d"/>
+      <path d="M0 0L-8-4M0 0L8-4M0 0V9" stroke="#b7a1ff" stroke-width="2"/>
+      <circle r="3" fill="#e1d9ff"/>
+    </g>
+    <g id="motorbike" stroke-linejoin="round" stroke-linecap="round">
+      <use xlink:href="#tire" x="18" y="44"/>
+      <use xlink:href="#tire" x="83" y="44"/>
+      <path d="M18 44L42 26L47 43L23 44M83 44L68 11H61" stroke="#d3c7ff" stroke-width="3.6" fill="none"/>
+      <path d="M63 29Q73 17 90 25L91 29Q78 25 69 32Z" fill="#896aff"/>
+      <path d="M5 15L26 17L34 22H40Q47 10 65 16L71 22L54 42H41L31 28L13 23Z" fill="url(#paint)"/>
+      <path d="M10 14L27 16L36 20H41L40 24L29 23Z" fill="#e5dfff"/>
+      <path d="M33 27L53 29L58 25L53 39H43Z" fill="#352974"/>
+      <path d="M41 30L51 31M43 34L50 34" stroke="#ad9aff" stroke-width="1.6"/>
+      <path d="M42 43L24 37H14L10 32H25L42 40Z" fill="#a68dff"/>
+      <path d="M65 14L62 3L72 9L77 18L70 19Z" fill="#c5baff"/>
+      <path d="M72 16L76 15" stroke="#fafaff" stroke-width="3"/>
+      <path d="M67 12L60 6H55" stroke="#9e85f7" stroke-width="2.5" fill="none"/>
+    </g>
+    <path id="topIn" d="M378 170H436" pathLength="100"/>
+    <path id="bottomIn" d="M378 290H436" pathLength="100"/>
+    <path id="topOut" d="M700 170C756 170 730 230 775 230" pathLength="100"/>
+    <path id="bottomOut" d="M700 290C756 290 730 230 775 230" pathLength="100"/>
+    <style>
+      text{font-family:'Helvetica Neue',Arial,sans-serif;fill:#f3f6ff;font-weight:600}
+      .blue{fill:#7ce4ff}.purple{fill:#beaaff}
+      .soft{fill:#c2cce3;font-weight:500}
+      .pulse{stroke-dasharray:25 135;stroke-dashoffset:25;stroke-width:3}
+      .halo{opacity:.35}
+      @media (prefers-reduced-motion:no-preference){
+        .pulse{animation:trace 4.8s ease-in-out infinite}
+        .out{animation-delay:1.15s}
+        .halo{animation:shine 4.8s ease-in-out infinite}
+        .answer{animation-delay:1.25s}
+        .glint{animation:twinkle 4s ease-in-out infinite alternate}
+      }
+      @keyframes trace{0%{stroke-dashoffset:25}30%,100%{stroke-dashoffset:-110}}
+      @keyframes shine{0%,54%,100%{opacity:.28}26%{opacity:.9}}
+      @keyframes twinkle{from{opacity:.34}to{opacity:1}}
+    </style>
+  </defs>
+
+  <g clip-path="url(#frame)">
+    <rect width="1080" height="380" fill="#080e21"/>
+    <ellipse cx="190" cy="155" rx="350" ry="148" fill="url(#cyan)"/>
+    <ellipse cx="185" cy="317" rx="300" ry="132" fill="url(#violet)"/>
+    <ellipse cx="1060" cy="152" rx="300" ry="198" fill="url(#cyan)"/>
+    <ellipse cx="963" cy="335" rx="367" ry="211" fill="url(#violet)"/>
+    <g fill="#b4d8ff" opacity=".6">
+      <circle cx="142" cy="107" r="1.5"/><circle cx="301" cy="119" r="1.2"/>
+      <circle cx="59" cy="259" r="1.5"/><circle cx="343" cy="272" r="1.2"/>
+      <circle cx="418" cy="234" r="1.3"/><circle cx="446" cy="340" r="1.4"/>
+      <circle cx="594" cy="238" r="1.1"/><circle cx="674" cy="109" r="1.5"/>
+      <circle cx="697" cy="357" r="1.1"/><circle cx="742" cy="143" r="1.3"/>
+      <circle cx="775" cy="327" r="1.4"/><circle cx="964" cy="115" r="1.1"/>
+      <circle cx="1048" cy="313" r="1.5"/><circle cx="939" cy="345" r="1.3"/>
+      <circle cx="825" cy="122" r="1"/><circle cx="826" cy="298" r="1.6"/>
+    </g>
+    <g class="glint">
+      <use xlink:href="#spark" x="385" y="118"/>
+      <use xlink:href="#spark" x="67" y="305"/>
+      <use xlink:href="#spark" x="798" y="159"/>
+      <use xlink:href="#spark" x="1017" y="143"/>
+      <use xlink:href="#spark" x="863" y="340"/>
+    </g>
+
+    <!-- Target question and the first prediction -->
+    <text x="34" y="57" font-size="34" letter-spacing="-.7">How many more <tspan class="blue">bicycles</tspan> than <tspan class="purple">motorcycles</tspan>?</text>
+    <rect x="802" y="20" width="243" height="51" rx="25.5" fill="#341e35" stroke="#81445e"/>
+    <text x="821" y="54" font-size="23" style="fill:#ffd3dc">Initial answer</text>
+    <text x="989" y="56" text-anchor="middle" font-size="31" style="fill:#ff95ae">2</text>
+    <path d="M1011 39L1024 52M1024 39L1011 52" stroke="#ff95ae" stroke-linecap="round" stroke-width="3.4"/>
+    <path d="M34 89H1046" stroke="#afc7f8" stroke-opacity=".2"/>
+
+    <!-- One scene, two related counts -->
+    <rect x="28" y="115" width="350" height="230" fill="url(#grid)"/>
+    <path d="M55 115H36Q28 115 28 123V141M351 115H370Q378 115 378 123V141M28 319V337Q28 345 36 345H55M351 345H370Q378 345 378 337V319" stroke="url(#spectrum)" stroke-width="2.5" opacity=".65" fill="none"/>
+    <g transform="translate(39 146) scale(.94)">
+      <use xlink:href="#bike"/><use xlink:href="#bike" x="71"/><use xlink:href="#bike" x="142"/>
+      <use xlink:href="#bike" x="213"/><use xlink:href="#bike" x="284"/>
+    </g>
+    <path d="M28 189H378M78 321H328" stroke="url(#floor)" stroke-width="2"/>
+    <use xlink:href="#motorbike" x="93" y="261"/>
+    <use xlink:href="#motorbike" x="213" y="261"/>
+
+    <!-- Complementary evidence converges on the same target -->
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <g stroke="#58dbff">
+        <g opacity=".35" filter="url(#glow)" stroke-width="5">
+          <use xlink:href="#topIn"/><use xlink:href="#topOut"/>
+        </g>
+        <g opacity=".68" stroke-width="2"><use xlink:href="#topIn"/><use xlink:href="#topOut"/></g>
+        <use xlink:href="#topIn" class="pulse"/><use xlink:href="#topOut" class="pulse out"/>
+        <path d="M427 162L436 170L427 178" stroke-width="2.6"/>
+        <circle cx="378" cy="170" r="4" fill="#58dbff"/>
+        <circle cx="666" cy="170" r="33" stroke-width="6" filter="url(#glow)" class="halo"/>
+        <circle cx="666" cy="170" r="33" stroke-width="2.4" fill="#0d2c43"/>
+      </g>
+      <g stroke="#a084ff">
+        <g opacity=".4" filter="url(#glow)" stroke-width="5">
+          <use xlink:href="#bottomIn"/><use xlink:href="#bottomOut"/>
+        </g>
+        <g opacity=".8" stroke-width="2"><use xlink:href="#bottomIn"/><use xlink:href="#bottomOut"/></g>
+        <use xlink:href="#bottomIn" class="pulse"/><use xlink:href="#bottomOut" class="pulse out"/>
+        <path d="M427 282L436 290L427 298" stroke-width="2.6"/>
+        <circle cx="378" cy="290" r="4" fill="#a084ff"/>
+        <circle cx="666" cy="290" r="33" stroke-width="6" filter="url(#glow)" class="halo"/>
+        <circle cx="666" cy="290" r="33" stroke-width="2.4" fill="#211b45"/>
+      </g>
+      <path d="M767 222L776 230L767 238" stroke="#c3ceff" stroke-width="2.6"/>
+    </g>
+    <g text-anchor="middle">
+      <text x="533" y="161" class="soft" font-size="23">How many</text>
+      <text x="533" y="192" font-size="28">bicycles?</text>
+      <text x="533" y="281" class="soft" font-size="23">How many</text>
+      <text x="533" y="312" font-size="27">motorcycles?</text>
+      <text x="666" y="184" font-size="41" class="blue">5</text>
+      <text x="666" y="304" font-size="41" class="purple">2</text>
+    </g>
+
+    <!-- Corrected answer -->
+    <g text-anchor="middle">
+      <circle cx="995" cy="230" r="45" fill="none" stroke="url(#spectrum)" stroke-width="9" filter="url(#glow)" class="halo answer"/>
+      <circle cx="995" cy="230" r="45" fill="#111f40" stroke="url(#spectrum)" stroke-width="3"/>
+      <g font-size="49">
+        <text x="806" y="247" class="blue">5</text>
+        <text x="844" y="247" class="soft">−</text>
+        <text x="883" y="247" class="purple">2</text>
+        <text x="922" y="247" class="soft">=</text>
+        <text x="995" y="252" font-size="62">3</text>
+      </g>
+      <circle cx="1029" cy="201" r="15" fill="#77f5d2" stroke="#0e2033" stroke-width="3"/>
+      <path d="M1022 201L1027 206L1036 196" stroke="#082434" fill="none" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+      <text x="917" y="306" font-size="24">Corrected answer</text>
+    </g>
+  </g>
+</svg>
