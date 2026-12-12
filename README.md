@@ -14,13 +14,13 @@
 </p>
 
 <p>
-  <sup>1</sup>Columbia &nbsp;&middot;&nbsp;
+  <sup>1</sup>Columbia University &nbsp;&middot;&nbsp;
   <sup>2</sup>Amazon &nbsp;&middot;&nbsp;
-  <sup>3</sup>Southeast Univ. &nbsp;&middot;&nbsp;
-  <sup>4</sup>Univ. of Oklahoma &nbsp;&middot;&nbsp;
-  <sup>5</sup>USC &nbsp;&middot;&nbsp;
-  <sup>6</sup>NUS &nbsp;&middot;&nbsp;
-  <sup>7</sup>CMU
+  <sup>3</sup>Southeast University &nbsp;&middot;&nbsp;
+  <sup>4</sup>University of Oklahoma<br />
+  <sup>5</sup>University of Southern California &nbsp;&middot;&nbsp;
+  <sup>6</sup>National University of Singapore &nbsp;&middot;&nbsp;
+  <sup>7</sup>Carnegie Mellon University
 </p>
 
 <p>
