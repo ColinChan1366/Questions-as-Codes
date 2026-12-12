@@ -35,12 +35,12 @@
 
 </div>
 
-> **TL;DR.** Scaling test-time compute by repeatedly asking the same question (e.g., Self-Consistency, Best-of-$N$, MCTS) preserves correlated perceptual errors in vision-language models (VLMs). **Question-Code Verification (QCV)** reframes test-time verification as coding-theoretic decoding: it deterministically compiles relation-linked auxiliary questions as structured parity checks, selects complementary probes in a covariance-whitened geometry, and jointly projects calibrated distributions from a **frozen** VLM onto semantically feasible answer codes—with **no verifier training** and **no test-time annotations**.
+> **TL;DR.** Scaling test-time compute by repeatedly asking the same question (e.g., Self-Consistency, Best-of-*N*, MCTS) preserves correlated perceptual errors in vision-language models (VLMs). **Question-Code Verification (QCV)** reframes test-time verification as coding-theoretic decoding: it deterministically compiles relation-linked auxiliary questions as structured parity checks, selects complementary probes in a covariance-whitened geometry, and jointly projects calibrated distributions from a **frozen** VLM onto semantically feasible answer codes—with **no verifier training** and **no test-time annotations**.
 
 <p align="center">
   <img src="docs/assets/fig3.png" alt="QCV System Architecture" width="96%" />
   <br />
-  <em><strong>Overview of Question-Code Verification (QCV).</strong> Starting purely from the target question $q_0$, a deterministic typed compiler constructs constraint-linked auxiliary checks and a feasible codebook. Offline calibration supplies role-aligned temperatures and Ledoit&ndash;Wolf shrinkage residual covariance blocks; at test time, QCV caches the single visual forward pass, scores the selected complementary probes with a frozen VLM, and performs Mahalanobis projection onto feasible codewords.</em>
+  <em><strong>Overview of Question-Code Verification (QCV).</strong> Starting purely from the target question <i>q</i><sub>0</sub>, a deterministic typed compiler constructs constraint-linked auxiliary checks and a feasible codebook. Offline calibration supplies role-aligned temperatures and Ledoit&ndash;Wolf shrinkage residual covariance blocks; at test time, QCV caches the single visual forward pass, scores the selected complementary probes with a frozen VLM, and performs Mahalanobis projection onto feasible codewords.</em>
 </p>
 
 ---
@@ -49,33 +49,46 @@
 
 - **Universal Accuracy Gains Across Models & Benchmarks**: Improves default-backbone macro accuracy by **+4.5 pp** on `Qwen2.5-VL-7B` (`73.9% → 78.4%`), **+4.9 pp** on `LLaVA-OneVision-7B` (`71.4% → 76.3%`), and **+4.6 pp** on `InternVL3-8B` (`74.9% → 79.5%`), outperforming target-only decoding on **16 / 16** backbone–dataset pairs.
 - **Higher Accuracy at Lower Wall-Clock Latency**: Outperforms FLOP-matched MCTS by **+2.6 pp** (`78.4%` vs. `75.8%`) while reducing median latency by **−33.7%** (`1.12s` vs. `1.69s` on 1× A100 40GB), and even surpasses unmatched nominal MCTS (`76.8%`) using **5.4× fewer FLOPs** and **10.6× lower latency**.
-- **Decorrelated Evidence & Effective Budget**: Reduces pairwise residual error correlation $\bar{\rho}_B$ by **5.7×** (`0.74 → 0.13`), increasing the effective test-time budget $B_{\mathrm{eff}}$ from `1.50` to **`4.56`** under a nominal budget of $B=5$.
+- **Decorrelated Evidence & Effective Budget**: Reduces pairwise residual error correlation $`\bar{\rho}_B`$ by **5.7×** (`0.74 → 0.13`), increasing the effective test-time budget $`B_{\mathrm{eff}}`$ from `1.50` to **`4.56`** under a nominal budget of $`B=5`$.
 - **Reliable Revision Without Verifier Training**: Corrects **27.3%** of initially wrong answers while altering only **3.6%** of initially correct ones (**85.7% Error AUROC**), using strictly frozen VLMs and `float64` offline calibration artifacts.
 
 ---
 
 ## Method Formulation
 
-Given a visual input $I$ (a full image or 32 uniformly sampled video frames), a target question $q_0$, and a fixed call budget $B$, QCV operates in four stages:
+Given a visual input $`I`$ (a full image or 32 uniformly sampled video frames), a target question $`q_0`$, and a fixed call budget $`B`$, QCV operates in four stages:
 
-1. **Typed Compilation & Feasible Codebook.** A deterministic, frozen task grammar maps $q_0$—without accessing the image, scene graphs, or test annotations—to an auxiliary query pool $\mathcal{P}(u)$ with canonical roles $\tau_k$, finite answer alphabets $\mathcal{Y}_{\tau_k}$, and executable Boolean constraints $\{g_r\}$. The feasible codebook and its target-answer partition are:
-   $$\mathcal{C}_{\bar{Q}} = \left\{\, c_{\bar{Q}}(\mathbf{a}) : \mathbf{a} \in \prod_{q_k \in \bar{Q}} \mathcal{Y}_{\tau_k},\; g_r(\mathbf{a}) = 1 \;\forall r \,\right\}, \qquad \mathcal{C}_{\bar{Q}}(y) = \{ c \in \mathcal{C}_{\bar{Q}} : a_0 = y \}.$$
+1. **Typed Compilation & Feasible Codebook.** A deterministic, frozen task grammar maps $`q_0`$—without accessing the image, scene graphs, or test annotations—to an auxiliary query pool $`\mathcal{P}(u)`$ with canonical roles $`\tau_k`$, finite answer alphabets $`\mathcal{Y}_{\tau_k}`$, and executable Boolean constraints $`\{g_r\}`$. The feasible codebook and its target-answer partition are:
 
-2. **Role-Aligned Temperature-Calibrated Scoring.** The visual encoding of $I$ is computed once and reused across all $B$ queries. For each query $q_k$ and candidate answer $a \in \mathcal{Y}_{\tau_k}$, the frozen VLM scores length-normalized token log-probabilities (excluding prompt, padding, and special/EOS tokens) and applies a role-calibrated temperature $T_{\tau_k}$:
-   $$\ell_k(a) = \frac{1}{L(a)} \sum_{t=1}^{L(a)} \log p_\theta(a_t \mid I, q_k, a_{<t}), \qquad p_k[a] = \frac{\exp(\ell_k(a)/T_{\tau_k})}{\sum_{b \in \mathcal{Y}_{\tau_k}} \exp(\ell_k(b)/T_{\tau_k})}.$$
+   ```math
+   \mathcal{C}_{\bar{Q}} = \left\{\, c_{\bar{Q}}(\mathbf{a}) : \mathbf{a} \in \prod_{q_k \in \bar{Q}} \mathcal{Y}_{\tau_k},\; g_r(\mathbf{a}) = 1 \;\forall r \,\right\}, \qquad \mathcal{C}_{\bar{Q}}(y) = \{ c \in \mathcal{C}_{\bar{Q}} : a_0 = y \}.
+   ```
 
-3. **Covariance-Whitened Question Selection.** On a held-out calibration split, QCV estimates ordered-signature residual covariance blocks $S_{\bar{Q}}$ in `float64` with Ledoit–Wolf shrinkage $\tilde{\Sigma}_{\bar{Q}} = (1-\alpha_{\bar{Q}})S_{\bar{Q}} + \alpha_{\bar{Q}}\mu_{\bar{Q}}I$ and whitening matrix $W_{\bar{Q}} = \tilde{\Sigma}_{\bar{Q}}^{-1/2}$. QCV greedily selects $B-1$ auxiliary queries to maximize the minimum whitened inter-class separation:
-   $$d_{\mathrm{tar}}(\bar{Q}) = \min_{y \neq y'} \min_{\substack{c \in \mathcal{C}_{\bar{Q}}(y) \\ c' \in \mathcal{C}_{\bar{Q}}(y')}} \big\| W_{\bar{Q}}(c - c') \big\|_2, \qquad Q^\star = \arg\max_{\substack{Q \subseteq \mathcal{P}(u) \\ |Q| = B-1}} d_{\mathrm{tar}}\big(\{q_0\} \cup Q\big).$$
+2. **Role-Aligned Temperature-Calibrated Scoring.** The visual encoding of $`I`$ is computed once and reused across all $`B`$ queries. For each query $`q_k`$ and candidate answer $`a \in \mathcal{Y}_{\tau_k}`$, the frozen VLM scores length-normalized token log-probabilities (excluding prompt, padding, and special/EOS tokens) and applies a role-calibrated temperature $`T_{\tau_k}`$:
 
-4. **Mahalanobis Feasible-Code Projection & Recovery Condition.** Concatenating calibrated observation vectors into $z_{\bar{Q}}$, QCV jointly decodes the target answer by minimizing whitened projection energy:
-   $$\hat{y}_0 = \arg\min_{y \in \mathcal{Y}_{\tau_0}} \min_{c \in \mathcal{C}_{\bar{Q}}(y)} \big\| W_{\bar{Q}}(z_{\bar{Q}} - c) \big\|_2^2.$$
-   Whenever the normalized whitened noise ratio satisfies $\kappa = \frac{2\|W_{\bar{Q}}\varepsilon\|_2}{d_{\mathrm{tar}}(\bar{Q})} < 1$, exact recovery ($\hat{y}_0 = y^\star$) is guaranteed.
+   ```math
+   \ell_k(a) = \frac{1}{L(a)} \sum_{t=1}^{L(a)} \log p_\theta(a_t \mid I, q_k, a_{<t}), \qquad p_k[a] = \frac{\exp(\ell_k(a)/T_{\tau_k})}{\sum_{b \in \mathcal{Y}_{\tau_k}} \exp(\ell_k(b)/T_{\tau_k})}.
+   ```
+
+3. **Covariance-Whitened Question Selection.** On a held-out calibration split, QCV estimates ordered-signature residual covariance blocks $`S_{\bar{Q}}`$ in `float64` with Ledoit–Wolf shrinkage $`\tilde{\Sigma}_{\bar{Q}} = (1-\alpha_{\bar{Q}})S_{\bar{Q}} + \alpha_{\bar{Q}}\mu_{\bar{Q}}I`$ and whitening matrix $`W_{\bar{Q}} = \tilde{\Sigma}_{\bar{Q}}^{-1/2}`$. QCV greedily selects $`B-1`$ auxiliary queries to maximize the minimum whitened inter-class separation:
+
+   ```math
+   d_{\mathrm{tar}}(\bar{Q}) = \min_{y \neq y'} \min_{\substack{c \in \mathcal{C}_{\bar{Q}}(y) \\ c' \in \mathcal{C}_{\bar{Q}}(y')}} \big\lVert W_{\bar{Q}}(c - c') \big\rVert_2, \qquad Q^\star = \arg\max_{\substack{Q \subseteq \mathcal{P}(u) \\ |Q| = B-1}} d_{\mathrm{tar}}\big(\{q_0\} \cup Q\big).
+   ```
+
+4. **Mahalanobis Feasible-Code Projection & Recovery Condition.** Concatenating calibrated observation vectors into $`z_{\bar{Q}}`$, QCV jointly decodes the target answer by minimizing whitened projection energy:
+
+   ```math
+   \hat{y}_0 = \arg\min_{y \in \mathcal{Y}_{\tau_0}} \min_{c \in \mathcal{C}_{\bar{Q}}(y)} \big\lVert W_{\bar{Q}}(z_{\bar{Q}} - c) \big\rVert_2^2.
+   ```
+
+   Whenever the normalized whitened noise ratio satisfies $`\kappa = 2\lVert W_{\bar{Q}}\varepsilon \rVert_2 / d_{\mathrm{tar}}(\bar{Q}) < 1`$, exact recovery ($`\hat{y}_0 = y^\star`$) is guaranteed.
 
 ---
 
 ## Experimental Results
 
-### Main Benchmarks (FLOP-Matched Frozen-Backbone Comparison, $B = 5$)
+### Main Benchmarks (FLOP-Matched Frozen-Backbone Comparison, *B* = 5)
 
 | Method | Backbone | CLEVR | GQA | ChartQA | AGQA-Decomp | Macro Avg. |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -83,7 +96,7 @@ Given a visual input $I$ (a full image or 32 uniformly sampled video frames), a 
 | Repeated target | `Qwen2.5-VL-7B` | 89.1 | 68.2 | 84.0 | 55.3 | 74.2 |
 | Self-Consistency (Wang et al., 2023) | `Qwen2.5-VL-7B` | 89.6 | 68.7 | 84.5 | 56.4 | 74.8 |
 | Least-to-Most (Zhou et al., 2023) | `Qwen2.5-VL-7B` | 89.9 | 69.2 | 84.7 | 56.2 | 75.0 |
-| Best-of-$N$ (Lin et al., 2025) | `Qwen2.5-VL-7B` | 90.1 | 69.3 | 85.0 | 57.2 | 75.4 |
+| Best-of-*N* (Lin et al., 2025) | `Qwen2.5-VL-7B` | 90.1 | 69.3 | 85.0 | 57.2 | 75.4 |
 | Visual Question Decomposition (Zhang et al., 2024) | `Qwen2.5-VL-7B` | 90.2 | 69.5 | 85.1 | 57.1 | 75.5 |
 | Beam Search (Lin et al., 2025) | `Qwen2.5-VL-7B` | 90.4 | 69.6 | 85.2 | 57.1 | 75.6 |
 | MCTS (Lin et al., 2025) | `Qwen2.5-VL-7B` | 90.6 | 69.8 | 85.5 | 57.3 | 75.8 |
@@ -95,12 +108,12 @@ Given a visual input $I$ (a full image or 32 uniformly sampled video frames), a 
 | Target-only | `InternVL3-8B` | 89.5 | 69.4 | 84.9 | 55.8 | 74.9 |
 | **QCV (Ours)** | `InternVL3-8B` | **94.3** | **73.9** | **88.5** | **61.2** | **79.5 (+4.6)** |
 
-### Efficiency & Failure Geometry (`Qwen2.5-VL-7B`, $B = 5$, 1× A100 40GB)
+### Efficiency & Failure Geometry (`Qwen2.5-VL-7B`, *B* = 5, 1× A100 40GB)
 
-| Method | FLOPs ($10^{12}$) ↓ | Latency (s) ↓ | Corr. (%) ↑ | Corrupt. (%) ↓ | $\bar{\rho}_B$ ↓ | $B_{\mathrm{eff}}$ ↑ | Error AUROC (%) ↑ | Macro Acc. (%) ↑ |
+| Method | FLOPs ($`10^{12}`$) ↓ | Latency (s) ↓ | Corr. (%) ↑ | Corrupt. (%) ↓ | $`\bar{\rho}_B`$ ↓ | $`B_{\mathrm{eff}}`$ ↑ | Error AUROC (%) ↑ | Macro Acc. (%) ↑ |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | Self-Consistency | 18.6 | 1.54 | 11.9 | 3.0 | 0.74 | 1.50 | 66.9 | 74.8 |
-| Best-of-$N$ | 18.7 | 1.67 | 16.8 | 3.9 | 0.71 | 1.55 | 69.6 | 75.4 |
+| Best-of-*N* | 18.7 | 1.67 | 16.8 | 3.9 | 0.71 | 1.55 | 69.6 | 75.4 |
 | MCTS (compute-matched) | 18.8 | 1.69 | 19.1 | 4.2 | – | – | 70.2 | 75.8 |
 | Diagonal-QCV | – | – | 24.4 | 3.8 | 0.15 | 4.27 | 82.0 | 77.5 |
 | **QCV (Ours)** | **18.9** | **1.12 (−33.7%)** | **27.3** | **3.6** | **0.13** | **4.56** | **85.7** | **78.4** |
@@ -111,7 +124,7 @@ Given a visual input $I$ (a full image or 32 uniformly sampled video frames), a 
 <p align="center">
   <img src="docs/assets/fig1.png" alt="Figure 1: Evidence quality and 16/16 accuracy gains" width="62%" />
   <br />
-  <em><strong>Figure 1.</strong> Matched-FLOP evidence quality radar ($B=5$) and accuracy gains across all 16 backbone&ndash;dataset pairs.</em>
+  <em><strong>Figure 1.</strong> Matched-FLOP evidence quality radar (<i>B</i> = 5) and accuracy gains across all 16 backbone&ndash;dataset pairs.</em>
 </p>
 
 <p align="center">
@@ -123,13 +136,13 @@ Given a visual input $I$ (a full image or 32 uniformly sampled video frames), a 
 <p align="center">
   <img src="docs/assets/fig4.png" alt="Figure 4: Target separation and empirical correction geometry" width="85%" />
   <br />
-  <em><strong>Figure 4.</strong> Empirical validation of the whitened margin boundary $\kappa = 2\|W\varepsilon\|_2 / d_{\mathrm{tar}} = 1$ across 9,600 diagnostic examples.</em>
+  <em><strong>Figure 4.</strong> Empirical validation of the whitened margin boundary &kappa; = 2&#8214;<i>W</i>&varepsilon;&#8214;<sub>2</sub> / <i>d</i><sub>tar</sub> = 1 across 9,600 diagnostic examples.</em>
 </p>
 
 <p align="center">
   <img src="docs/assets/fig5.png" alt="Figure 5: Failure-geometry phase portraits across test-time budgets" width="85%" />
   <br />
-  <em><strong>Figure 5.</strong> Phase portraits across test-time budgets ($B = 3 \to 9$): effective budget $B_{\mathrm{eff}}$ scales from $2.66 \to 7.23$ and error correction rises from $22.8\% \to 32.5\%$.</em>
+  <em><strong>Figure 5.</strong> Phase portraits across test-time budgets (<i>B</i> = 3 &rarr; 9): effective budget <i>B</i><sub>eff</sub> scales from 2.66 &rarr; 7.23 and error correction rises from 22.8% &rarr; 32.5%.</em>
 </p>
 
 </details>
