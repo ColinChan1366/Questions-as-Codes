@@ -38,6 +38,13 @@
   <img src="docs/assets/fig3.png" alt="QCV Overview" width="94%" />
 </p>
 
+## News
+
+- **`[Coming Soon]`** 📄 **arXiv Preprint**: The camera-ready arXiv version will be released soon.
+- **`[2026.12]`** 🚀 **Code & Artifacts Released**: Full QCV offline calibration, live inference pipeline (`src/qcv/`), and all **16 SHA-256 verified calibration artifacts** (`calibration_weights/qcv/`) are now open-sourced.
+- **`[2026.12]`** 🌐 **Project Page Live**: Demo video, full benchmark analysis, and the interactive 2D Mahalanobis projection lab are live at [questions-as-codes.github.io](https://questions-as-codes.github.io/).
+- **`[2026.11]`** 🎉 **AAAI 2027 Acceptance**: *Questions as Codes* has been accepted to the **AAAI 2027 Main Technical Track** ([OpenReview](https://openreview.net/forum?id=9WyoiiXwzI))!
+
 ## Highlights
 
 - **Universal Accuracy Gains Across Models & Benchmarks**: Improves default-backbone macro accuracy by **+4.5 pp** on `Qwen2.5-VL-7B` (`73.9% → 78.4%`), **+4.9 pp** on `LLaVA-OneVision-7B` (`71.4% → 76.3%`), and **+4.6 pp** on `InternVL3-8B` (`74.9% → 79.5%`), outperforming target-only decoding across all **16 / 16** backbone–dataset pairs (`+3.6 pp` to `+5.4 pp`).
