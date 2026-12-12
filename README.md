@@ -38,14 +38,14 @@
   <img src="docs/assets/fig3.png" alt="QCV Overview" width="94%" />
 </p>
 
-## News
+## 🔥 News
 
 - **`[Coming Soon]`** 📄 **arXiv Preprint**: The camera-ready arXiv version will be released soon.
 - **`[2026.12]`** 🚀 **Code & Artifacts Released**: Full QCV offline calibration, live inference pipeline (`src/qcv/`), and all **16 SHA-256 verified calibration artifacts** (`calibration_weights/qcv/`) are now open-sourced.
 - **`[2026.12]`** 🌐 **Project Page Live**: Demo video, full benchmark analysis, and the interactive 2D Mahalanobis projection lab are live at [questions-as-codes.github.io](https://questions-as-codes.github.io/).
 - **`[2026.11]`** 🎉 **AAAI 2027 Acceptance**: *Questions as Codes* has been accepted to the **AAAI 2027 Main Technical Track** ([OpenReview](https://openreview.net/forum?id=9WyoiiXwzI))!
 
-## Highlights
+## ✨ Highlights
 
 - **Universal Accuracy Gains Across Models & Benchmarks**: Improves default-backbone macro accuracy by **+4.5 pp** on `Qwen2.5-VL-7B` (`73.9% → 78.4%`), **+4.9 pp** on `LLaVA-OneVision-7B` (`71.4% → 76.3%`), and **+4.6 pp** on `InternVL3-8B` (`74.9% → 79.5%`), outperforming target-only decoding across all **16 / 16** backbone–dataset pairs (`+3.6 pp` to `+5.4 pp`).
 - **Stronger Than Search at Lower Wall-Clock Latency**: Beats FLOP-matched MCTS by **+2.6 pp** (`78.4%` vs. `75.8%`) while cutting median latency by **−33.7%** (`1.12s` vs. `1.69s` on 1× NVIDIA A100 40GB) via single-pass visual encoding reuse and batched scoring; even surpasses unmatched nominal MCTS (`76.8%`) using **5.4× fewer FLOPs** and **10.6× lower latency**.
@@ -54,7 +54,7 @@
 
 ---
 
-## Experimental Results
+## 📊 Experimental Results
 
 ### Main Benchmarks (FLOP-Matched Frozen-Backbone Comparison, *B* = 5)
 
@@ -96,7 +96,7 @@
 
 ---
 
-## Method Formulation
+## 📐 Method Formulation
 
 **1. Feasible Codebook** — compiled deterministically from $`q_0`$ alone (no image or test annotations):
 
@@ -124,7 +124,7 @@ d_{\mathrm{tar}}(\bar{Q}) = \min_{y \neq y'} \min_{\substack{c \in \mathcal{C}_{
 
 ---
 
-## Quickstart
+## 🚀 Quickstart
 
 ### 1. Verify the Released Calibration Artifacts (CPU-only)
 
@@ -179,7 +179,7 @@ bash scripts/run_train_qcv.sh \
 
 ---
 
-## Supported Backbones
+## 🧩 Supported Backbones
 
 | `--backbone` | Default Model Directory | Released Calibration Datasets |
 | :--- | :--- | :--- |
@@ -190,7 +190,7 @@ bash scripts/run_train_qcv.sh \
 
 ---
 
-## Citation
+## 📖 Citation
 
 ```bibtex
 @inproceedings{chen2027questions,
@@ -201,6 +201,6 @@ bash scripts/run_train_qcv.sh \
 }
 ```
 
-## License
+## 📜 License
 
 Released under the [MIT License](LICENSE).
