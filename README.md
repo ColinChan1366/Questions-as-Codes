@@ -40,20 +40,52 @@
 
 ## Highlights
 
-- **16 / 16 pairs improve** across 4 benchmarks (CLEVR, GQA, ChartQA, AGQA-Decomp) and 4 frozen VLM backbones: **+4.5 pp** on `Qwen2.5-VL-7B`, **+4.9 pp** on `LLaVA-OneVision-7B`, and **+4.6 pp** on `InternVL3-8B`.
-- **Faster & stronger than search**: beats FLOP-matched MCTS by **+2.6 pp** (`78.4%` vs. `75.8%`) with **−33.7% median latency** (`1.12s` vs. `1.69s` on A100 40GB) via single-pass visual caching.
-- **Decorrelated, reliable revision**: cuts error correlation from `0.74 → 0.13` (`B_eff: 1.50 → 4.56` at *B* = 5), correcting **27.3%** of initially wrong answers while changing only **3.6%** of correct ones (**85.7% Error AUROC**).
+- **Universal Accuracy Gains Across Models & Benchmarks**: Improves default-backbone macro accuracy by **+4.5 pp** on `Qwen2.5-VL-7B` (`73.9% → 78.4%`), **+4.9 pp** on `LLaVA-OneVision-7B` (`71.4% → 76.3%`), and **+4.6 pp** on `InternVL3-8B` (`74.9% → 79.5%`), outperforming target-only decoding across all **16 / 16** backbone–dataset pairs (`+3.6 pp` to `+5.4 pp`).
+- **Stronger Than Search at Lower Wall-Clock Latency**: Beats FLOP-matched MCTS by **+2.6 pp** (`78.4%` vs. `75.8%`) while cutting median latency by **−33.7%** (`1.12s` vs. `1.69s` on 1× NVIDIA A100 40GB) via single-pass visual encoding reuse and batched scoring; even surpasses unmatched nominal MCTS (`76.8%`) using **5.4× fewer FLOPs** and **10.6× lower latency**.
+- **Decorrelated Evidence & Effective Test-Time Budget**: Reduces pairwise residual error correlation $`\bar{\rho}_B`$ by **5.7×** (`0.74 → 0.13`), lifting the effective budget $`B_{\mathrm{eff}}`$ from `1.50` to **`4.56`** at *B* = 5 (and scaling smoothly to $`B_{\mathrm{eff}} = 7.23`$ at *B* = 9, with post-failure evidence survival $`S_B`$ rising from `27.5% → 72.7%`).
+- **Reliable, Training-Free Revision & Geometric Margin Validation**: Repairs **27.3%** of initially wrong answers while altering only **3.6%** of initially correct ones (**85.7% Error AUROC**), requiring **no verifier training** and **no test-time annotations**. Across **9,600** diagnostic examples, accuracy drops sharply across the theoretical margin boundary $`\kappa = 2\lVert W\varepsilon \rVert_2 / d_{\mathrm{tar}} = 1`$ (`94.0%` for $`\kappa \lt 0.8`$ vs. `57.0%` for $`\kappa \ge 1.2`$).
 
-| Method (*B* = 5, FLOP-matched) | Backbone | CLEVR | GQA | ChartQA | AGQA-Decomp | Macro Avg. |
+---
+
+## Experimental Results
+
+### Main Benchmarks (FLOP-Matched Frozen-Backbone Comparison, *B* = 5)
+
+| Method | Backbone | CLEVR | GQA | ChartQA | AGQA-Decomp | Macro Avg. |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
 | Target-only | `Qwen2.5-VL-7B` | 88.8 | 68.0 | 83.7 | 54.9 | 73.9 |
-| Self-Consistency | `Qwen2.5-VL-7B` | 89.6 | 68.7 | 84.5 | 56.4 | 74.8 |
-| MCTS (compute-matched) | `Qwen2.5-VL-7B` | 90.6 | 69.8 | 85.5 | 57.3 | 75.8 |
+| Repeated target | `Qwen2.5-VL-7B` | 89.1 | 68.2 | 84.0 | 55.3 | 74.2 |
+| Self-Consistency (Wang et al., 2023) | `Qwen2.5-VL-7B` | 89.6 | 68.7 | 84.5 | 56.4 | 74.8 |
+| Least-to-Most (Zhou et al., 2023) | `Qwen2.5-VL-7B` | 89.9 | 69.2 | 84.7 | 56.2 | 75.0 |
+| Best-of-*N* (Lin et al., 2025) | `Qwen2.5-VL-7B` | 90.1 | 69.3 | 85.0 | 57.2 | 75.4 |
+| Visual Question Decomposition (Zhang et al., 2024) | `Qwen2.5-VL-7B` | 90.2 | 69.5 | 85.1 | 57.1 | 75.5 |
+| Beam Search (Lin et al., 2025) | `Qwen2.5-VL-7B` | 90.4 | 69.6 | 85.2 | 57.1 | 75.6 |
+| MCTS (Lin et al., 2025) | `Qwen2.5-VL-7B` | 90.6 | 69.8 | 85.5 | 57.3 | 75.8 |
+| Implication Projection (Tascon-Morales et al., 2023) | `Qwen2.5-VL-7B` | 90.8 | 69.9 | 85.7 | 57.2 | 75.9 |
+| Fixed related probes *(QCV control)* | `Qwen2.5-VL-7B` | 91.3 | 70.6 | 86.3 | 58.1 | 76.6 |
+| Random-QCV *(QCV control)* | `Qwen2.5-VL-7B` | 91.1 | 70.4 | 86.1 | 58.7 | 76.6 |
+| Reliability-QCV *(QCV control)* | `Qwen2.5-VL-7B` | 91.6 | 70.9 | 86.5 | 58.9 | 77.0 |
+| Diagonal-QCV *(QCV control)* | `Qwen2.5-VL-7B` | 92.4 | 71.8 | 87.0 | 58.8 | 77.5 |
 | **QCV (Ours)** | `Qwen2.5-VL-7B` | **93.5** | **72.7** | **87.6** | **59.7** | **78.4 (+4.5)** |
-| Target-only → **QCV (Ours)** | `LLaVA-OneVision-7B` | 86.9 → **91.9** | 65.5 → **70.5** | 79.9 → **84.8** | 53.2 → **58.1** | 71.4 → **76.3 (+4.9)** |
-| Target-only → **QCV (Ours)** | `InternVL3-8B` | 89.5 → **94.3** | 69.4 → **73.9** | 84.9 → **88.5** | 55.8 → **61.2** | 74.9 → **79.5 (+4.6)** |
+| Target-only | `LLaVA-OneVision-7B` | 86.9 | 65.5 | 79.9 | 53.2 | 71.4 |
+| **QCV (Ours)** | `LLaVA-OneVision-7B` | **91.9** | **70.5** | **84.8** | **58.1** | **76.3 (+4.9)** |
+| Target-only | `InternVL3-8B` | 89.5 | 69.4 | 84.9 | 55.8 | 74.9 |
+| **QCV (Ours)** | `InternVL3-8B` | **94.3** | **73.9** | **88.5** | **61.2** | **79.5 (+4.6)** |
 
-> See the [Project Page](https://questions-as-codes.github.io/) for full baseline tables, latency Pareto plots, failure-geometry analyses, and the interactive 2D projection playground.
+### Compute, Latency & Failure Geometry (`Qwen2.5-VL-7B`, *B* = 5, 1× A100 40GB)
+
+| Method | FLOPs ($`10^{12}`$) ↓ | Latency (s) ↓ | Corr. (%) ↑ | Corrupt. (%) ↓ | $`\bar{\rho}_B`$ ↓ | $`B_{\mathrm{eff}}`$ ↑ | $`S_B`$ (%) ↑ | Error AUROC (%) ↑ | Macro Acc. (%) ↑ |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Repeated target | – | – | 5.6 | **1.7** | 0.80 | 1.42 | 21.9 | 59.0 | 74.2 |
+| Self-Consistency | 18.6 | 1.54 | 11.9 | 3.0 | 0.74 | 1.50 | 27.5 | 66.9 | 74.8 |
+| Best-of-*N* | 18.7 | 1.67 | 16.8 | 3.9 | 0.71 | 1.55 | 30.2 | 69.6 | 75.4 |
+| MCTS (compute-matched) | 18.8 | 1.69 | 19.1 | 4.2 | – | – | – | 70.2 | 75.8 |
+| Implication Projection | – | – | 16.2 | 3.1 | 0.23 | 3.39 | 60.8 | 74.9 | 75.9 |
+| Diagonal-QCV | – | – | 24.4 | 3.8 | 0.15 | 4.27 | 69.5 | 82.0 | 77.5 |
+| **QCV (Ours)** | **18.9** | **1.12 (−33.7%)** | **27.3** | 3.6 | **0.13** | **4.56** | **72.7** | **85.7** | **78.4** |
+| *Nominal MCTS (unmatched)* | *5.4× more* | *10.6× slower* | – | – | – | – | – | – | *76.8* |
+
+> See the [Project Page](https://questions-as-codes.github.io/) for budget scaling phase portraits (*B* = 3 → 9), margin geometry plots, demo video, and the interactive 2D projection playground.
 
 ---
 
