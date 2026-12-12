@@ -1,0 +1,8 @@
+method: "qcv"
+description: "Full-image redundant constraint whitened decoding baseline (QCV)."
+budget_B: 5
+views: ["full"]
+calibration:
+  tau_bounds: [0.1, 6.0]
+  shrinkage_alpha_min: 0.05
+  precision: "float64"

@@ -1,0 +1,164 @@
+{
+  "paper_id": "93",
+  "method": "QCV",
+  "artifact_type": "frozen_vlm_offline_calibration_parameters",
+  "description": "Full-view temperature scaling and Ledoit-Wolf shrinkage residual covariance blocks for QCV baseline decoding across 4 frozen VLM backbones and 4 benchmarks.",
+  "backbones": [
+    "qwen25_vl_3b",
+    "qwen25_vl_7b",
+    "llava_ov_7b",
+    "internvl3_8b"
+  ],
+  "datasets": [
+    "clevr",
+    "gqa",
+    "chartqa",
+    "agqa_decomp"
+  ],
+  "artifacts": [
+    {
+      "backbone": "qwen25_vl_3b",
+      "dataset": "clevr",
+      "file": "qwen25_vl_3b__clevr__qcv_calib.json",
+      "bytes": 167253,
+      "n_temperatures": 64,
+      "n_blocks": 136,
+      "sha256": "aca6452f7978d5d43f3513f84350c26f7f16989173b09f63301fc33e337dbc0b"
+    },
+    {
+      "backbone": "qwen25_vl_3b",
+      "dataset": "gqa",
+      "file": "qwen25_vl_3b__gqa__qcv_calib.json",
+      "bytes": 168984,
+      "n_temperatures": 50,
+      "n_blocks": 131,
+      "sha256": "9ca3243ebf4e07103ed61062df148b10c797177b5b91f9a04acba301d7f87aac"
+    },
+    {
+      "backbone": "qwen25_vl_3b",
+      "dataset": "chartqa",
+      "file": "qwen25_vl_3b__chartqa__qcv_calib.json",
+      "bytes": 458488,
+      "n_temperatures": 31,
+      "n_blocks": 67,
+      "sha256": "6a8371c1437a6af52c8de652d499b37488c0f3377bc53b1f87aee007a037c5b1"
+    },
+    {
+      "backbone": "qwen25_vl_3b",
+      "dataset": "agqa_decomp",
+      "file": "qwen25_vl_3b__agqa_decomp__qcv_calib.json",
+      "bytes": 341010,
+      "n_temperatures": 25,
+      "n_blocks": 63,
+      "sha256": "8a9ebb8c218bffa3557a25df17d8c0b2d5dbb776227013292ca19a84f15b5974"
+    },
+    {
+      "backbone": "qwen25_vl_7b",
+      "dataset": "clevr",
+      "file": "qwen25_vl_7b__clevr__qcv_calib.json",
+      "bytes": 168838,
+      "n_temperatures": 64,
+      "n_blocks": 136,
+      "sha256": "d597be5587e0f894991007a43393e8e338faec41fb68ce97a6eb93ae2ec00bf6"
+    },
+    {
+      "backbone": "qwen25_vl_7b",
+      "dataset": "gqa",
+      "file": "qwen25_vl_7b__gqa__qcv_calib.json",
+      "bytes": 228563,
+      "n_temperatures": 51,
+      "n_blocks": 128,
+      "sha256": "b43b636d94f9886a361af17d4e17204f11478514ee75caff166763912d70538a"
+    },
+    {
+      "backbone": "qwen25_vl_7b",
+      "dataset": "chartqa",
+      "file": "qwen25_vl_7b__chartqa__qcv_calib.json",
+      "bytes": 522593,
+      "n_temperatures": 32,
+      "n_blocks": 67,
+      "sha256": "08eb8b3a6c6144017ab14b0041d326fad2a4685adacfa91b2a8f8222262d30ee"
+    },
+    {
+      "backbone": "qwen25_vl_7b",
+      "dataset": "agqa_decomp",
+      "file": "qwen25_vl_7b__agqa_decomp__qcv_calib.json",
+      "bytes": 340903,
+      "n_temperatures": 25,
+      "n_blocks": 63,
+      "sha256": "2cef4a722be60cff86be402aa629bfd401b2e36c360f3527f68a342121de5ce6"
+    },
+    {
+      "backbone": "llava_ov_7b",
+      "dataset": "clevr",
+      "file": "llava_ov_7b__clevr__qcv_calib.json",
+      "bytes": 164190,
+      "n_temperatures": 64,
+      "n_blocks": 136,
+      "sha256": "02ec2063920194f46226267501d609756ea28e3beb1188b8b37559b7761c878c"
+    },
+    {
+      "backbone": "llava_ov_7b",
+      "dataset": "gqa",
+      "file": "llava_ov_7b__gqa__qcv_calib.json",
+      "bytes": 168575,
+      "n_temperatures": 50,
+      "n_blocks": 131,
+      "sha256": "9b3f266ffd02c65ec6f7d9a24053cc418ed5c186434c0b5e6fdbbfe9f62152b9"
+    },
+    {
+      "backbone": "llava_ov_7b",
+      "dataset": "chartqa",
+      "file": "llava_ov_7b__chartqa__qcv_calib.json",
+      "bytes": 458545,
+      "n_temperatures": 31,
+      "n_blocks": 67,
+      "sha256": "0591d67a3ba5b97c6d60bb261e82e7dc1f5d22e9233cd5a7bb499c0eb6348d66"
+    },
+    {
+      "backbone": "llava_ov_7b",
+      "dataset": "agqa_decomp",
+      "file": "llava_ov_7b__agqa_decomp__qcv_calib.json",
+      "bytes": 340482,
+      "n_temperatures": 25,
+      "n_blocks": 63,
+      "sha256": "693d5915137eb6208519ab2743a47ac76fa38d1f339004c770c724a18e4c3cc3"
+    },
+    {
+      "backbone": "internvl3_8b",
+      "dataset": "clevr",
+      "file": "internvl3_8b__clevr__qcv_calib.json",
+      "bytes": 164843,
+      "n_temperatures": 64,
+      "n_blocks": 136,
+      "sha256": "ddb4722c085686f6b204f9b6c582ad6153184b5f007e2d3aa7e21453ff6f94ce"
+    },
+    {
+      "backbone": "internvl3_8b",
+      "dataset": "gqa",
+      "file": "internvl3_8b__gqa__qcv_calib.json",
+      "bytes": 168148,
+      "n_temperatures": 50,
+      "n_blocks": 131,
+      "sha256": "8a976f29a02547bbaaf59448f88f7cc81955fcf3acc7c0055b45aebf227ce2a5"
+    },
+    {
+      "backbone": "internvl3_8b",
+      "dataset": "chartqa",
+      "file": "internvl3_8b__chartqa__qcv_calib.json",
+      "bytes": 444172,
+      "n_temperatures": 28,
+      "n_blocks": 67,
+      "sha256": "9f53a3b0b2772d18ac376efe5bd37352d642718bb6d6a7cbc50cc9d6ac938211"
+    },
+    {
+      "backbone": "internvl3_8b",
+      "dataset": "agqa_decomp",
+      "file": "internvl3_8b__agqa_decomp__qcv_calib.json",
+      "bytes": 339803,
+      "n_temperatures": 25,
+      "n_blocks": 63,
+      "sha256": "290a4efe69f003d71dc856b633a916f3686f71fc9124163bbfee1c96f5084774"
+    }
+  ]
+}
