@@ -71,7 +71,7 @@ A deterministic, frozen task grammar maps $`q_0`$—without accessing the image,
 The visual encoding of $`I`$ is computed once and reused across all $`B`$ queries. For each query $`q_k`$ and candidate answer $`a \in \mathcal{Y}_{\tau_k}`$, the frozen VLM scores length-normalized token log-probabilities (excluding prompt, padding, and special/EOS tokens) and applies a role-calibrated temperature $`T_{\tau_k}`$:
 
 ```math
-\ell_k(a) = \frac{1}{L(a)} \sum_{t=1}^{L(a)} \log p_\theta(a_t \mid I, q_k, a_{<t}), \qquad p_k[a] = \frac{\exp(\ell_k(a)/T_{\tau_k})}{\sum_{b \in \mathcal{Y}_{\tau_k}} \exp(\ell_k(b)/T_{\tau_k})}.
+\ell_k(a) = \frac{1}{L(a)} \sum_{t=1}^{L(a)} \log p_\theta(a_t \mid I, q_k, a_{\lt t}), \qquad p_k[a] = \frac{\exp(\ell_k(a)/T_{\tau_k})}{\sum_{b \in \mathcal{Y}_{\tau_k}} \exp(\ell_k(b)/T_{\tau_k})}.
 ```
 
 #### 3. Covariance-Whitened Question Selection
@@ -90,7 +90,7 @@ Concatenating calibrated observation vectors into $`z_{\bar{Q}}`$, QCV jointly d
 \hat{y}_0 = \arg\min_{y \in \mathcal{Y}_{\tau_0}} \min_{c \in \mathcal{C}_{\bar{Q}}(y)} \big\lVert W_{\bar{Q}}(z_{\bar{Q}} - c) \big\rVert_2^2.
 ```
 
-Whenever the normalized whitened noise ratio satisfies $`\kappa = 2\lVert W_{\bar{Q}}\varepsilon \rVert_2 / d_{\mathrm{tar}}(\bar{Q}) < 1`$, exact recovery ($`\hat{y}_0 = y^\star`$) is guaranteed.
+Whenever the normalized whitened noise ratio satisfies $`\kappa = 2\lVert W_{\bar{Q}}\varepsilon \rVert_2 / d_{\mathrm{tar}}(\bar{Q}) \lt 1`$, exact recovery ($`\hat{y}_0 = y^\star`$) is guaranteed.
 
 ---
 
