@@ -58,31 +58,39 @@
 
 Given a visual input $`I`$ (a full image or 32 uniformly sampled video frames), a target question $`q_0`$, and a fixed call budget $`B`$, QCV operates in four stages:
 
-1. **Typed Compilation & Feasible Codebook.** A deterministic, frozen task grammar maps $`q_0`$—without accessing the image, scene graphs, or test annotations—to an auxiliary query pool $`\mathcal{P}(u)`$ with canonical roles $`\tau_k`$, finite answer alphabets $`\mathcal{Y}_{\tau_k}`$, and executable Boolean constraints $`\{g_r\}`$. The feasible codebook and its target-answer partition are:
+#### 1. Typed Compilation & Feasible Codebook
 
-   ```math
-   \mathcal{C}_{\bar{Q}} = \left\{\, c_{\bar{Q}}(\mathbf{a}) : \mathbf{a} \in \prod_{q_k \in \bar{Q}} \mathcal{Y}_{\tau_k},\; g_r(\mathbf{a}) = 1 \;\forall r \,\right\}, \qquad \mathcal{C}_{\bar{Q}}(y) = \{ c \in \mathcal{C}_{\bar{Q}} : a_0 = y \}.
-   ```
+A deterministic, frozen task grammar maps $`q_0`$—without accessing the image, scene graphs, or test annotations—to an auxiliary query pool $`\mathcal{P}(u)`$ with canonical roles $`\tau_k`$, finite answer alphabets $`\mathcal{Y}_{\tau_k}`$, and executable Boolean constraints $`\{g_r\}`$. The feasible codebook and its target-answer partition are:
 
-2. **Role-Aligned Temperature-Calibrated Scoring.** The visual encoding of $`I`$ is computed once and reused across all $`B`$ queries. For each query $`q_k`$ and candidate answer $`a \in \mathcal{Y}_{\tau_k}`$, the frozen VLM scores length-normalized token log-probabilities (excluding prompt, padding, and special/EOS tokens) and applies a role-calibrated temperature $`T_{\tau_k}`$:
+```math
+\mathcal{C}_{\bar{Q}} = \left\{\, c_{\bar{Q}}(\mathbf{a}) : \mathbf{a} \in \prod_{q_k \in \bar{Q}} \mathcal{Y}_{\tau_k},\; g_r(\mathbf{a}) = 1 \;\forall r \,\right\}, \qquad \mathcal{C}_{\bar{Q}}(y) = \{ c \in \mathcal{C}_{\bar{Q}} : a_0 = y \}.
+```
 
-   ```math
-   \ell_k(a) = \frac{1}{L(a)} \sum_{t=1}^{L(a)} \log p_\theta(a_t \mid I, q_k, a_{<t}), \qquad p_k[a] = \frac{\exp(\ell_k(a)/T_{\tau_k})}{\sum_{b \in \mathcal{Y}_{\tau_k}} \exp(\ell_k(b)/T_{\tau_k})}.
-   ```
+#### 2. Role-Aligned Temperature-Calibrated Scoring
 
-3. **Covariance-Whitened Question Selection.** On a held-out calibration split, QCV estimates ordered-signature residual covariance blocks $`S_{\bar{Q}}`$ in `float64` with Ledoit–Wolf shrinkage $`\tilde{\Sigma}_{\bar{Q}} = (1-\alpha_{\bar{Q}})S_{\bar{Q}} + \alpha_{\bar{Q}}\mu_{\bar{Q}}I`$ and whitening matrix $`W_{\bar{Q}} = \tilde{\Sigma}_{\bar{Q}}^{-1/2}`$. QCV greedily selects $`B-1`$ auxiliary queries to maximize the minimum whitened inter-class separation:
+The visual encoding of $`I`$ is computed once and reused across all $`B`$ queries. For each query $`q_k`$ and candidate answer $`a \in \mathcal{Y}_{\tau_k}`$, the frozen VLM scores length-normalized token log-probabilities (excluding prompt, padding, and special/EOS tokens) and applies a role-calibrated temperature $`T_{\tau_k}`$:
 
-   ```math
-   d_{\mathrm{tar}}(\bar{Q}) = \min_{y \neq y'} \min_{\substack{c \in \mathcal{C}_{\bar{Q}}(y) \\ c' \in \mathcal{C}_{\bar{Q}}(y')}} \big\lVert W_{\bar{Q}}(c - c') \big\rVert_2, \qquad Q^\star = \arg\max_{\substack{Q \subseteq \mathcal{P}(u) \\ |Q| = B-1}} d_{\mathrm{tar}}\big(\{q_0\} \cup Q\big).
-   ```
+```math
+\ell_k(a) = \frac{1}{L(a)} \sum_{t=1}^{L(a)} \log p_\theta(a_t \mid I, q_k, a_{<t}), \qquad p_k[a] = \frac{\exp(\ell_k(a)/T_{\tau_k})}{\sum_{b \in \mathcal{Y}_{\tau_k}} \exp(\ell_k(b)/T_{\tau_k})}.
+```
 
-4. **Mahalanobis Feasible-Code Projection & Recovery Condition.** Concatenating calibrated observation vectors into $`z_{\bar{Q}}`$, QCV jointly decodes the target answer by minimizing whitened projection energy:
+#### 3. Covariance-Whitened Question Selection
 
-   ```math
-   \hat{y}_0 = \arg\min_{y \in \mathcal{Y}_{\tau_0}} \min_{c \in \mathcal{C}_{\bar{Q}}(y)} \big\lVert W_{\bar{Q}}(z_{\bar{Q}} - c) \big\rVert_2^2.
-   ```
+On a held-out calibration split, QCV estimates ordered-signature residual covariance blocks $`S_{\bar{Q}}`$ in `float64` with Ledoit–Wolf shrinkage $`\tilde{\Sigma}_{\bar{Q}} = (1-\alpha_{\bar{Q}})S_{\bar{Q}} + \alpha_{\bar{Q}}\mu_{\bar{Q}}I`$ and whitening matrix $`W_{\bar{Q}} = \tilde{\Sigma}_{\bar{Q}}^{-1/2}`$. QCV greedily selects $`B-1`$ auxiliary queries to maximize the minimum whitened inter-class separation:
 
-   Whenever the normalized whitened noise ratio satisfies $`\kappa = 2\lVert W_{\bar{Q}}\varepsilon \rVert_2 / d_{\mathrm{tar}}(\bar{Q}) < 1`$, exact recovery ($`\hat{y}_0 = y^\star`$) is guaranteed.
+```math
+d_{\mathrm{tar}}(\bar{Q}) = \min_{y \neq y'} \min_{\substack{c \in \mathcal{C}_{\bar{Q}}(y) \\ c' \in \mathcal{C}_{\bar{Q}}(y')}} \big\lVert W_{\bar{Q}}(c - c') \big\rVert_2, \qquad Q^\star = \arg\max_{\substack{Q \subseteq \mathcal{P}(u) \\ |Q| = B-1}} d_{\mathrm{tar}}\big(\{q_0\} \cup Q\big).
+```
+
+#### 4. Mahalanobis Feasible-Code Projection & Recovery Condition
+
+Concatenating calibrated observation vectors into $`z_{\bar{Q}}`$, QCV jointly decodes the target answer by minimizing whitened projection energy:
+
+```math
+\hat{y}_0 = \arg\min_{y \in \mathcal{Y}_{\tau_0}} \min_{c \in \mathcal{C}_{\bar{Q}}(y)} \big\lVert W_{\bar{Q}}(z_{\bar{Q}} - c) \big\rVert_2^2.
+```
+
+Whenever the normalized whitened noise ratio satisfies $`\kappa = 2\lVert W_{\bar{Q}}\varepsilon \rVert_2 / d_{\mathrm{tar}}(\bar{Q}) < 1`$, exact recovery ($`\hat{y}_0 = y^\star`$) is guaranteed.
 
 ---
 
