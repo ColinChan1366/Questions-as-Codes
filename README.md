@@ -25,8 +25,8 @@
 
 <p>
   <a href="https://openreview.net/forum?id=9WyoiiXwzI"><img src="https://img.shields.io/badge/Paper-AAAI%202027-b31b1b.svg" alt="Paper"></a>
-  <a href="https://colinchan1366.github.io/Questions-as-Codes/"><img src="https://img.shields.io/badge/Project-Page-2563eb.svg" alt="Project Page"></a>
-  <a href="https://colinchan1366.github.io/Questions-as-Codes/#demo"><img src="https://img.shields.io/badge/Interactive-2D%20Lab-0d9488.svg" alt="Interactive Demo"></a>
+  <a href="https://questions-as-codes.github.io/"><img src="https://img.shields.io/badge/Project-Page-2563eb.svg" alt="Project Page"></a>
+  <a href="https://questions-as-codes.github.io/#demo"><img src="https://img.shields.io/badge/Interactive-2D%20Lab-0d9488.svg" alt="Interactive Demo"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="MIT License"></a>
 </p>
 
@@ -53,34 +53,26 @@
 | Target-only → **QCV (Ours)** | `LLaVA-OneVision-7B` | 86.9 → **91.9** | 65.5 → **70.5** | 79.9 → **84.8** | 53.2 → **58.1** | 71.4 → **76.3 (+4.9)** |
 | Target-only → **QCV (Ours)** | `InternVL3-8B` | 89.5 → **94.3** | 69.4 → **73.9** | 84.9 → **88.5** | 55.8 → **61.2** | 74.9 → **79.5 (+4.6)** |
 
-> See the [Project Page](https://colinchan1366.github.io/Questions-as-Codes/) for full baseline tables, latency Pareto plots, failure-geometry analyses, and the interactive 2D projection playground.
+> See the [Project Page](https://questions-as-codes.github.io/) for full baseline tables, latency Pareto plots, failure-geometry analyses, and the interactive 2D projection playground.
 
 <details>
 <summary><strong>Method Formulation (Core Equations)</strong></summary>
 
 **1. Feasible Codebook** — compiled deterministically from $`q_0`$ alone (no image or test annotations):
 
-```math
-\mathcal{C}_{\bar{Q}} = \left\{\, c_{\bar{Q}}(\mathbf{a}) : \mathbf{a} \in \prod_{q_k \in \bar{Q}} \mathcal{Y}_{\tau_k},\; g_r(\mathbf{a}) = 1 \;\forall r \,\right\}, \qquad \mathcal{C}_{\bar{Q}}(y) = \{ c \in \mathcal{C}_{\bar{Q}} : a_0 = y \}.
-```
+$`\displaystyle \mathcal{C}_{\bar{Q}} = \left\{\, c_{\bar{Q}}(\mathbf{a}) : \mathbf{a} \in \prod_{q_k \in \bar{Q}} \mathcal{Y}_{\tau_k},\; g_r(\mathbf{a}) = 1 \;\forall r \,\right\}, \qquad \mathcal{C}_{\bar{Q}}(y) = \{ c \in \mathcal{C}_{\bar{Q}} : a_0 = y \}.`$
 
 **2. Role-Calibrated Scoring** — reusing a single cached visual forward pass:
 
-```math
-\ell_k(a) = \frac{1}{L(a)} \sum_{t=1}^{L(a)} \log p_\theta(a_t \mid I, q_k, a_{\lt t}), \qquad p_k[a] = \frac{\exp(\ell_k(a)/T_{\tau_k})}{\sum_{b \in \mathcal{Y}_{\tau_k}} \exp(\ell_k(b)/T_{\tau_k})}.
-```
+$`\displaystyle \ell_k(a) = \frac{1}{L(a)} \sum_{t=1}^{L(a)} \log p_\theta(a_t \mid I, q_k, a_{\lt t}), \qquad p_k[a] = \frac{\exp(\ell_k(a)/T_{\tau_k})}{\sum_{b \in \mathcal{Y}_{\tau_k}} \exp(\ell_k(b)/T_{\tau_k})}.`$
 
 **3. Covariance-Whitened Selection** — via `float64` Ledoit–Wolf shrinkage $`W_{\bar{Q}} = \tilde{\Sigma}_{\bar{Q}}^{-1/2}`$:
 
-```math
-d_{\mathrm{tar}}(\bar{Q}) = \min_{y \neq y'} \min_{\substack{c \in \mathcal{C}_{\bar{Q}}(y) \\ c' \in \mathcal{C}_{\bar{Q}}(y')}} \big\lVert W_{\bar{Q}}(c - c') \big\rVert_2, \qquad Q^\star = \arg\max_{\substack{Q \subseteq \mathcal{P}(u) \\ |Q| = B-1}} d_{\mathrm{tar}}\big(\{q_0\} \cup Q\big).
-```
+$`\displaystyle d_{\mathrm{tar}}(\bar{Q}) = \min_{y \neq y'} \min_{\substack{c \in \mathcal{C}_{\bar{Q}}(y) \\ c' \in \mathcal{C}_{\bar{Q}}(y')}} \big\lVert W_{\bar{Q}}(c - c') \big\rVert_2, \qquad Q^\star = \arg\max_{\substack{Q \subseteq \mathcal{P}(u) \\ |Q| = B-1}} d_{\mathrm{tar}}\big(\{q_0\} \cup Q\big).`$
 
 **4. Mahalanobis Projection Decoding** — exact recovery whenever $`\kappa = 2\lVert W_{\bar{Q}}\varepsilon \rVert_2 / d_{\mathrm{tar}}(\bar{Q}) \lt 1`$:
 
-```math
-\hat{y}_0 = \arg\min_{y \in \mathcal{Y}_{\tau_0}} \min_{c \in \mathcal{C}_{\bar{Q}}(y)} \big\lVert W_{\bar{Q}}(z_{\bar{Q}} - c) \big\rVert_2^2.
-```
+$`\displaystyle \hat{y}_0 = \arg\min_{y \in \mathcal{Y}_{\tau_0}} \min_{c \in \mathcal{C}_{\bar{Q}}(y)} \big\lVert W_{\bar{Q}}(z_{\bar{Q}} - c) \big\rVert_2^2.`$
 
 </details>
 
